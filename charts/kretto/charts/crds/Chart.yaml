@@ -1,0 +1,5 @@
+apiVersion: v2
+name: crds
+description: A Helm chart for Kretto CRDs
+type: application
+version: 0.0.0

@@ -1,0 +1,81 @@
+{{- if .Values.upgradeJob.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "crds.fullname" . }}-upgrade
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade,pre-rollback
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  labels:
+    {{- include "crds.labels" . | nindent 4 }}
+spec:
+  ttlSecondsAfterFinished: {{ .Values.upgradeJob.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "crds.fullname" . }}-upgrade
+    spec:
+      {{- with include "crds.imagePullSecrets" . }}
+      {{ . | nindent 6 }}
+      {{- end }}
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      restartPolicy: Never
+      containers:
+      - name: crd-upgrade
+        image: {{ include "crds.image" . }}
+        imagePullPolicy: {{ .Values.upgradeJob.image.pullPolicy }}
+        command:
+          - /bin/bash
+          - -c
+          - |
+            set -e
+
+            echo "Starting CRDs upgrade..."
+            echo "Available CRD files:"
+            ls -la /crds/
+            echo "------------------------"
+
+            # Apply all CRD files from the crds directory
+            for crd_file in /crds/*.yaml; do
+              if [ -f "$crd_file" ]; then
+                filename=$(basename "$crd_file")
+                echo "Applying CRD: $filename"
+                kubectl apply -f "$crd_file"
+                echo "✓ $filename applied successfully"
+              else
+                echo "No CRD files found in /crds/"
+              fi
+            done
+
+            echo "------------------------"
+            echo "All CRDs upgraded successfully"
+
+            echo ""
+            echo "Current CRDs:"
+            kubectl get crd | grep kretto.io || echo "No kretto.io CRDs found"
+        volumeMounts:
+        - name: crds
+          mountPath: /crds
+        resources:
+          {{- toYaml .Values.upgradeJob.resources | nindent 10 }}
+      volumes:
+      - name: crds
+        configMap:
+          name: {{ include "crds.fullname" . }}-crds-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "crds.fullname" . }}-crds-config
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-6"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  labels:
+    {{- include "crds.labels" . | nindent 4 }}
+data:
+{{ (.Files.Glob "crds/*.yaml").AsConfig | indent 2 }}
+{{- end }}

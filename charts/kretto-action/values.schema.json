@@ -1,0 +1,292 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kretto-action values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "params", "cron", "job"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Action name (also the job_type of incoming tasks)",
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+      "maxLength": 63
+    },
+    "namespace": { "type": "string" },
+    "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+    "annotations": { "type": "object", "additionalProperties": { "type": "string" } },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "limit", "ttlExecutions"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "limit": { "type": "integer", "minimum": 0 },
+        "manualRun": { "type": "boolean" },
+        "extractFields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "targets", "fieldPaths"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+              "targets": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "enum": ["env", "labels"] }
+              },
+              "fieldPaths": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "ttlExecutions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxItems", "maxAge"],
+          "properties": {
+            "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "maxAge": {
+              "type": "string",
+              "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
+            }
+          }
+        },
+        "completion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "webhook": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": { "type": "string", "pattern": "^$|^https?://.+" },
+                "method": { "enum": ["POST", "PUT", "PATCH"] },
+                "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+                "dialTimeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 60 },
+                "successStatuses": {
+                  "type": "array",
+                  "items": { "type": "integer", "minimum": 100, "maximum": 599 }
+                },
+                "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+                "headersFromSecrets": {
+                  "type": "object",
+                  "additionalProperties": { "$ref": "#/definitions/secretKeySelector" }
+                },
+                "tls": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "secretName": { "type": "string" },
+                    "insecureSkipVerify": { "type": "boolean" }
+                  }
+                },
+                "retryPolicy": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 100 },
+                    "initialBackoff": { "type": "string" },
+                    "maxBackoff": { "type": "string" },
+                    "backoffMultiplier": { "type": "string", "pattern": "^[1-9]+(\\.[0-9]+)?$" }
+                  }
+                },
+                "auth": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "basicAuth": { "$ref": "#/definitions/basicAuth" },
+                    "bearerToken": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["tokenSecretRef"],
+                      "properties": {
+                        "tokenSecretRef": { "$ref": "#/definitions/secretKeySelector" }
+                      }
+                    }
+                  }
+                },
+                "proxy": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["url"],
+                  "properties": {
+                    "url": { "type": "string", "pattern": "^https?://.+" },
+                    "auth": { "$ref": "#/definitions/basicAuth" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cron": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schedule", "timeZone", "concurrencyPolicy"],
+      "properties": {
+        "schedule": { "type": "string" },
+        "timeZone": { "type": "string" },
+        "concurrencyPolicy": { "enum": ["Allow", "Forbid", "Replace"] }
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["container", "networkPolicy"],
+      "properties": {
+        "container": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["image"],
+          "properties": {
+            "name": { "type": "string", "pattern": "^$|^[a-z0-9]([a-z0-9-]*[a-z0-9])?$" },
+            "image": {
+              "type": "object",
+              "description": "Image split into parts: <registry>/<repository>[:<tag>][@<digest>]",
+              "additionalProperties": false,
+              "required": ["registry", "repository"],
+              "anyOf": [
+                { "required": ["tag"], "properties": { "tag": { "minLength": 1 } } },
+                { "required": ["digest"], "properties": { "digest": { "minLength": 1 } } }
+              ],
+              "properties": {
+                "registry": {
+                  "type": "string",
+                  "description": "Platform registry (allowlist)",
+                  "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?$"
+                },
+                "repository": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)*$"
+                },
+                "tag": {
+                  "type": "string",
+                  "description": "Versioned tag: vX[.Y[.Z]], rX[.Y[.Z]] or X[.Y[.Z]] (optional -pre/+build suffixes)",
+                  "pattern": "^$|^[vr]?[0-9]+(\\.[0-9]+)*(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^$|^sha256:[a-f0-9]{64}$"
+                }
+              }
+            },
+            "imagePullPolicy": { "enum": ["Always", "IfNotPresent", "Never"] },
+            "command": { "type": "array", "items": { "type": "string" } },
+            "args": { "type": "array", "items": { "type": "string" } },
+            "env": { "type": "array", "items": { "type": "object" } },
+            "envFrom": { "type": "array", "items": { "type": "object" } },
+            "resources": { "type": "object" },
+            "volumeMounts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "mountPath"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "mountPath": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "initContainers": { "type": "array", "items": { "$ref": "#/definitions/extraContainer" } },
+        "sidecarsEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow native sidecars: k8s >= 1.29, or 1.28 with SidecarContainers=true on kretto"
+        },
+        "sidecars": { "type": "array", "items": { "$ref": "#/definitions/extraContainer" } },
+        "activeDeadlineSeconds": { "type": "integer", "minimum": 300 },
+        "backoffLimit": { "type": "integer", "minimum": 0 },
+        "parallelism": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "completions": { "type": ["integer", "null"], "minimum": 1, "maximum": 100 },
+        "ttlSecondsAfterFinished": { "type": "integer", "minimum": 300 },
+        "terminationGracePeriodSeconds": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "imagePullSecrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": { "name": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "nodeSelector": { "type": "object", "additionalProperties": { "type": "string" } },
+        "serviceAccountName": { "type": "string" },
+        "dnsConfig": { "type": "object" },
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": { "name": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "networkPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "allowSameNamespace", "allowDNS", "restrictIngress", "allowEgressToAPIServer"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "allowSameNamespace": { "type": "boolean" },
+            "allowDNS": { "type": "boolean" },
+            "restrictIngress": { "type": "boolean" },
+            "allowEgressToNamespaces": {
+              "type": "array",
+              "maxItems": 32,
+              "items": { "type": "string" }
+            },
+            "allowEgressToCIDRs": {
+              "type": "array",
+              "maxItems": 32,
+              "items": { "type": "string" }
+            },
+            "allowEgressPorts": {
+              "type": "array",
+              "maxItems": 16,
+              "items": { "type": "integer", "minimum": 1, "maximum": 65535 }
+            },
+            "allowEgressToAPIServer": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "secretKeySelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "key"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "key": { "type": "string", "minLength": 1 }
+      }
+    },
+    "basicAuth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["username"],
+      "properties": {
+        "username": { "type": "string", "minLength": 1 },
+        "password": { "$ref": "#/definitions/secretKeySelector" }
+      }
+    },
+    "extraContainer": {
+      "type": "object",
+      "required": ["name", "image"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "image": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
+

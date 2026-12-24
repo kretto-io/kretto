@@ -1,0 +1,91 @@
+{{- if .Values.rbac.create }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "kretto.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+rules:
+- apiGroups: [""]
+  resources: ["namespaces", "secrets"]
+  verbs: ["get", "watch", "list"]
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["get", "watch", "list", "create", "patch"]
+- apiGroups: ["batch"]
+  resources: ["jobs", "cronjobs"]
+  verbs: ["create", "get", "watch", "list", "patch", "update", "delete"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["kretto.io"]
+  resources: ["actions", "actionexecutions"]
+  verbs: ["create", "get", "list", "watch", "patch", "update"]
+- apiGroups: ["kretto.io"]
+  resources: ["actionexecutions"]
+  verbs: ["delete"]
+- apiGroups: ["kretto.io"]
+  resources: ["actions/status"]
+  verbs: ["get"]
+- apiGroups: ["kretto.io"]
+  resources: ["actionexecutions/status"]
+  verbs: ["get", "patch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get"]
+# Leases: the operator holds the leader-election lease; a rule on coordination.k8s.io is required.
+- apiGroups: ["coordination.k8s.io"]
+  resources: ["leases"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["networking.k8s.io"]
+  resources: ["networkpolicies"]
+  verbs: ["create", "get", "watch", "list", "patch", "update", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "kretto.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+subjects:
+- kind: ServiceAccount
+  name: {{ include "kretto.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: Role
+  name: {{ include "kretto.fullname" . }}
+  apiGroup: rbac.authorization.k8s.io
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "kretto.fullname" . }}-{{ .Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+rules:
+- apiGroups: ["admissionregistration.k8s.io"]
+  resources: ["validatingwebhookconfigurations", "mutatingwebhookconfigurations"]
+  verbs: ["create", "get", "list", "watch", "update"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "kretto.fullname" . }}-{{ .Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+subjects:
+- kind: ServiceAccount
+  name: {{ include "kretto.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: ClusterRole
+  name: {{ include "kretto.fullname" . }}-{{ .Release.Namespace }}
+  apiGroup: rbac.authorization.k8s.io
+
+{{- end }}

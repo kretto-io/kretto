@@ -1,0 +1,239 @@
+{{- $name := required "values.name is required: the Action name is the job_type of incoming tasks" .Values.name -}}
+{{- if and .Values.namespace (ne .Values.namespace .Release.Namespace) -}}
+{{- fail (printf "values.namespace (%s) must match the release namespace (%s): the operator webhook is namespace-scoped" .Values.namespace .Release.Namespace) -}}
+{{- end -}}
+{{- $ns := default .Release.Namespace .Values.namespace -}}
+{{- $params := .Values.params -}}
+{{- $ttl := $params.ttlExecutions | default dict -}}
+{{- $webhook := (($params.completion | default dict).webhook | default dict) -}}
+{{- $tls := $webhook.tls | default dict -}}
+{{- $retry := $webhook.retryPolicy | default dict -}}
+{{- $auth := $webhook.auth | default dict -}}
+{{- $basic := $auth.basicAuth | default dict -}}
+{{- $bearer := $auth.bearerToken | default dict -}}
+{{- $proxy := $webhook.proxy | default dict -}}
+{{- $cron := .Values.cron -}}
+{{- $job := .Values.job -}}
+{{- if and $job.sidecars (not $job.sidecarsEnabled) -}}
+{{- fail "job.sidecars requires job.sidecarsEnabled=true (k8s >= 1.29 or 1.28 with SidecarContainers=true)" -}}
+{{- end -}}
+{{- if and $job.sidecars (semverCompare "<1.28" .Capabilities.KubeVersion.Version) -}}
+{{- fail (printf "job.sidecars: native sidecars require Kubernetes >= 1.28, target is %s" .Capabilities.KubeVersion.Version) -}}
+{{- end -}}
+{{- $container := $job.container -}}
+{{- $image := include "kretto.image" $container.image -}}
+{{- $np := $job.networkPolicy | default dict -}}
+apiVersion: kretto.io/v1alpha1
+kind: Action
+metadata:
+  name: {{ $name }}
+  namespace: {{ $ns }}
+  labels:
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+    app.kubernetes.io/name: kretto
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: action
+    app.kubernetes.io/part-of: kretto
+    app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    {{- with .Values.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  params:
+    enabled: {{ $params.enabled }}
+    limit: {{ $params.limit }}
+    manualRun: {{ $params.manualRun }}
+    {{- with $params.extractFields }}
+    extractFields:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    ttlExecutions:
+      maxItems: {{ $ttl.maxItems | default 100 }}
+      maxAge: {{ $ttl.maxAge | default "168h" | quote }}
+    {{- with $webhook.url }}
+    completion:
+      webhook:
+        url: {{ . | quote }}
+        method: {{ $webhook.method | default "POST" }}
+        {{- with $webhook.timeoutSeconds }}
+        timeoutSeconds: {{ . }}
+        {{- end }}
+        {{- with $webhook.dialTimeoutSeconds }}
+        dialTimeoutSeconds: {{ . }}
+        {{- end }}
+        {{- with $webhook.successStatuses }}
+        successStatuses:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $webhook.headers }}
+        headers:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with $webhook.headersFromSecrets }}
+        headersFromSecrets:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- if or $tls.secretName $tls.insecureSkipVerify }}
+        tls:
+          {{- with $tls.secretName }}
+          secretName: {{ . }}
+          {{- end }}
+          {{- if $tls.insecureSkipVerify }}
+          insecureSkipVerify: true
+          {{- end }}
+        {{- end }}
+        {{- with $retry }}
+        retryPolicy:
+          {{- with .maxAttempts }}
+          maxAttempts: {{ . }}
+          {{- end }}
+          {{- with .initialBackoff }}
+          initialBackoff: {{ . | quote }}
+          {{- end }}
+          {{- with .maxBackoff }}
+          maxBackoff: {{ . | quote }}
+          {{- end }}
+          {{- with .backoffMultiplier }}
+          backoffMultiplier: {{ . | quote }}
+          {{- end }}
+        {{- end }}
+        {{- if or $basic.username $bearer.tokenSecretRef }}
+        auth:
+          {{- with $basic.username }}
+          basicAuth:
+            username: {{ . | quote }}
+            {{- with $basic.password }}
+            {{- if and .name .key }}
+            password:
+              name: {{ .name }}
+              key: {{ .key }}
+            {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- with $bearer.tokenSecretRef }}
+          {{- if and .name .key }}
+          bearerToken:
+            tokenSecretRef:
+              name: {{ .name }}
+              key: {{ .key }}
+          {{- end }}
+          {{- end }}
+        {{- end }}
+        {{- with $proxy.url }}
+        proxy:
+          url: {{ . | quote }}
+          {{- with $proxy.auth }}
+          {{- with .username }}
+          auth:
+            username: {{ . | quote }}
+            {{- with $proxy.auth.password }}
+            {{- if and .name .key }}
+            password:
+              name: {{ .name }}
+              key: {{ .key }}
+            {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- end }}
+        {{- end }}
+    {{- end }}
+  {{- with $cron.schedule }}
+  cron:
+    schedule: {{ . | quote }}
+    {{- with $cron.timeZone }}
+    timeZone: {{ . | quote }}
+    {{- end }}
+    concurrencyPolicy: {{ $cron.concurrencyPolicy | default "Allow" }}
+  {{- end }}
+  spec:
+    container:
+      image: {{ $image | quote }}
+      name: {{ $container.name | default "main-container" }}
+      imagePullPolicy: {{ $container.imagePullPolicy | default "IfNotPresent" }}
+      {{- with $container.command }}
+      command:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $container.args }}
+      args:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $container.env }}
+      env:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $container.envFrom }}
+      envFrom:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $container.resources }}
+      resources:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $container.volumeMounts }}
+      volumeMounts:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- with $job.initContainers }}
+    initContainers:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with $job.sidecars }}
+    sidecars:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    activeDeadlineSeconds: {{ dig "activeDeadlineSeconds" 1800 $job }}
+    backoffLimit: {{ dig "backoffLimit" 6 $job }}
+    parallelism: {{ dig "parallelism" 1 $job }}
+    {{- if not (kindIs "invalid" $job.completions) }}
+    completions: {{ $job.completions }}
+    {{- end }}
+    ttlSecondsAfterFinished: {{ dig "ttlSecondsAfterFinished" 3600 $job }}
+    {{- if not (kindIs "invalid" $job.terminationGracePeriodSeconds) }}
+    terminationGracePeriodSeconds: {{ $job.terminationGracePeriodSeconds }}
+    {{- end }}
+    {{- with $job.imagePullSecrets }}
+    imagePullSecrets:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with $job.nodeSelector }}
+    nodeSelector:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with $job.serviceAccountName }}
+    serviceAccountName: {{ . }}
+    {{- end }}
+    {{- with $job.dnsConfig }}
+    dnsConfig:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with $job.volumes }}
+    volumes:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- if $np.enabled }}
+    networkPolicy:
+      enabled: true
+      allowSameNamespace: {{ $np.allowSameNamespace }}
+      allowDNS: {{ $np.allowDNS }}
+      restrictIngress: {{ $np.restrictIngress }}
+      allowEgressToAPIServer: {{ $np.allowEgressToAPIServer }}
+      {{- with $np.allowEgressToNamespaces }}
+      allowEgressToNamespaces:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $np.allowEgressToCIDRs }}
+      allowEgressToCIDRs:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $np.allowEgressPorts }}
+      allowEgressPorts:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
+

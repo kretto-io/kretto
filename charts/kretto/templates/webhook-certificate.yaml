@@ -1,0 +1,74 @@
+{{- $secretName := include "kretto.webhookSecretName" . }}
+
+---
+{{- if eq .Values.webhook.certificateSource.type "certManager" }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "kretto.webhookCertificateName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+spec:
+  secretName: {{ $secretName }}
+  duration: {{ .Values.webhook.certificateSource.certManager.duration | default "8760h" }}
+  renewBefore: {{ .Values.webhook.certificateSource.certManager.renewBefore | default "720h" }}
+  commonName: {{ include "kretto.fullname" . }}.{{ .Release.Namespace }}.svc
+  dnsNames:
+  - {{ include "kretto.fullname" . }}
+  - {{ include "kretto.fullname" . }}.{{ .Release.Namespace }}
+  - {{ include "kretto.fullname" . }}.{{ .Release.Namespace }}.svc
+  - {{ include "kretto.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+  issuerRef:
+    name: {{ required "certManager.issuerName is required when type=certManager" .Values.webhook.certificateSource.certManager.issuerName }}
+    kind: {{ .Values.webhook.certificateSource.certManager.issuerKind | default "Issuer" }}
+{{- end }}
+
+---
+{{- if eq .Values.webhook.certificateSource.type "generate" }}
+{{- $existingSecret := lookup "v1" "Secret" .Release.Namespace $secretName }}
+{{- if not $existingSecret }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kretto.fullname" . }}-gen-cert
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    metadata:
+      labels:
+        app: {{ include "kretto.fullname" . }}-cert-gen
+    spec:
+      {{- with include "kretto.imagePullSecrets" . }}
+      {{ . | nindent 6 }}
+      {{- end }}
+      serviceAccountName: {{ include "kretto.fullname" . }}-cert-gen
+      restartPolicy: Never
+      containers:
+      - name: certgen
+        image: {{ include "kretto.image" (dict "root" . "image" .Values.webhook.certificateSource.certgen.image) }}
+        imagePullPolicy: {{ .Values.webhook.certificateSource.certgen.image.pullPolicy }}
+        args:
+        - create
+        - --namespace={{ .Release.Namespace }}
+        - --secret-name={{ $secretName }}
+        - --host={{ include "kretto.fullname" . }},{{ include "kretto.fullname" . }}.{{ .Release.Namespace }}.svc
+        - --ca-name=ca.crt
+        - --cert-name=tls.crt
+        - --key-name=tls.key
+        env:
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          {{- toYaml .Values.webhook.certificateSource.certgen.resources | nindent 10 }}
+{{- end }}
+{{- end }}

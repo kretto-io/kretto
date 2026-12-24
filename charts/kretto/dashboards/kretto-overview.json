@@ -1,0 +1,1773 @@
+{
+  "uid": "kretto-overview",
+  "title": "kretto — overview",
+  "tags": [
+    "kretto"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROMETHEUS",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "refresh": 1,
+        "current": {}
+      },
+      {
+        "name": "action",
+        "label": "Action",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "refresh": 2,
+        "sort": 1,
+        "query": "label_values(kretto_actionexecutions, action)",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 90,
+      "type": "row",
+      "title": "State",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Service state",
+      "description": "One word: healthy when all workers are healthy/paused and Redis is available; otherwise unhealthy.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 6,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "healthy",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "unhealthy",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_max((sum(kretto_workers_status{status!~\"healthy|paused\"}) or vector(0)) + (1 - ((sum(kretto_workers_status{status=~\"healthy|paused\"}) or vector(0)) > bool 0)) + (1 - (sum(kretto_redis_available) or vector(0))), 1)",
+          "legendFormat": "state"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Redis connect",
+      "description": "Redis availability by PING (kretto_redis_available): ok = serving, failed = unavailable (5s cache); failed is red.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 10,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "ok",
+                  "color": "green",
+                  "index": 0
+                },
+                "0": {
+                  "text": "failed",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kretto_redis_available",
+          "legendFormat": "redis"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Queue mode",
+      "description": "list or stream (KRETTO_TYPE_QUEUE_REDIS), read from kretto_queue_mode{type}: 1 = stream, 0 = list. Always emitted by the process (does not depend on Redis).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 14,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "list",
+                  "color": "blue",
+                  "index": 0
+                },
+                "1": {
+                  "text": "stream",
+                  "color": "purple",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kretto_queue_mode{type=\"stream\"}) or vector(0)",
+          "legendFormat": "mode"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "type": "row",
+      "title": "Stats",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "API: 5xx share",
+      "description": "Share of 5xx responses among all HTTP requests; thresholds 1% / 5% (as KrettoAccept5xx). Shows 0 when there were no 5xx.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 0,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(rate(kretto_http_requests_total{code=~\"5..\"}[$__rate_interval])) or vector(0)) / clamp_min((sum(rate(kretto_http_requests_total[$__rate_interval])) or vector(0)), 0.001))",
+          "legendFormat": "5xx"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Jobs now",
+      "description": "Unfinished Jobs: active + suspended (informer watch-cache snapshot).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 3,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kretto_jobs{state=~\"Active|Suspended\"}) or vector(0)",
+          "legendFormat": "active + suspended"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Jobs per hour",
+      "description": "Jobs created in k8s over the last hour — the Job informer counts every source (queue worker, CronJob schedule, manual/raw kubectl). Informational counter: no thresholds (green base only).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 6,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(kretto_tasks_created_total[1h]))",
+          "legendFormat": "created"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "CronJobs",
+      "description": "CronJobs created by the service (cronjob-<action>): one series per object. Statuses active/suspended are in the CronJobs group.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 9,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(kretto_cronjob_status)",
+          "legendFormat": "CronJobs"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "DLQ",
+      "description": "DLQ length (list: jobs:deadletter, stream: <ns>:streams:deadletter). Thresholds: yellow from 1 record (manual replay needed), red from 100 (large backlog).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 12,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kretto_queue_length{queue_name=~\".*:deadletter\"})",
+          "legendFormat": "in DLQ"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Actions",
+      "description": "Number of Actions in the namespace (kretto_actions{enabled=true|false}; total here).",
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 15,
+        "y": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kretto_actions)",
+          "legendFormat": "actions"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Pods",
+      "description": "Active pods of Jobs (Pending + Running). Completed pods live until ttlSecondsAfterFinished and stay in kretto_pods{phase} until then.",
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 18,
+        "y": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kretto_pods{phase=~\"Pending|Running\"}) or vector(0)",
+          "legendFormat": "active"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Delivery: failed (period)",
+      "description": "ActionExecution records moved to terminal delivery state Failed over the period (attempt budget exhausted). Thresholds: yellow from 1, red from 100.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 3,
+        "x": 21,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(kretto_webhook_delivery_failed_total{action=~\"$action\"}[$__range]))",
+          "legendFormat": "failed"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "type": "row",
+      "title": "API",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "panels": [
+        {
+          "id": 101,
+          "type": "timeseries",
+          "title": "API: RPS and 5xx",
+          "description": "External API HTTP requests by route template (static/unmatched excluded). 5xx is the ingestion failure signal.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 13
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(rate(kretto_http_requests_total{route!~\"static|unmatched\"}[$__rate_interval]))",
+              "legendFormat": "total"
+            },
+            {
+              "refId": "B",
+              "expr": "sum(rate(kretto_http_requests_total{route!~\"static|unmatched\",code=~\"5..\"}[$__rate_interval]))",
+              "legendFormat": "5xx"
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "type": "timeseries",
+          "title": "API: requests by route",
+          "description": "RPS breakdown by API route template.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 13
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (route) (rate(kretto_http_requests_total{route!~\"static|unmatched\"}[$__rate_interval]))",
+              "legendFormat": "{{route}}"
+            }
+          ]
+        },
+        {
+          "id": 103,
+          "type": "timeseries",
+          "title": "API: admission outcomes",
+          "description": "Synchronous admission outcomes of POST /api/v1/jobs: allowed, unknown_action, action_disabled, manual_run_disabled, cronjob_concurrency_blocked, manifest_invalid, forbidden.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 21
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (result) (increase(kretto_job_admission_total[$__range]))",
+              "legendFormat": "{{result}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "type": "row",
+      "title": "Jobs",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "panels": [
+        {
+          "id": 201,
+          "type": "timeseries",
+          "title": "Jobs: active, waiting, suspended",
+          "description": "active + suspended = all unfinished Jobs; waiting is a subset of active (pod not started yet).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 10,
+            "x": 0,
+            "y": 14
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(kretto_jobs{action=~\"$action\",state=\"Active\"})",
+              "legendFormat": "active"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (reason) (kretto_jobs_waiting{action=~\"$action\"})",
+              "legendFormat": "waiting: {{reason}}"
+            },
+            {
+              "refId": "C",
+              "expr": "sum(kretto_jobs{action=~\"$action\",state=\"Suspended\"})",
+              "legendFormat": "suspended"
+            }
+          ]
+        },
+        {
+          "id": 202,
+          "type": "stat",
+          "title": "Execution success rate (period)",
+          "description": "succeeded / (succeeded + failed) over the period. SLO target: >=95%.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 4,
+            "x": 10,
+            "y": 14
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.95
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.99
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "((sum(increase(kretto_jobs_succeeded_total{action=~\"$action\"}[$__range])) or vector(0)) / clamp_min((sum(increase(kretto_jobs_succeeded_total{action=~\"$action\"}[$__range])) or vector(0)) + (sum(increase(kretto_jobs_failed_total{action=~\"$action\"}[$__range])) or vector(0)), 0.001)) and on() (((sum(increase(kretto_jobs_succeeded_total{action=~\"$action\"}[$__range])) or vector(0)) + (sum(increase(kretto_jobs_failed_total{action=~\"$action\"}[$__range])) or vector(0))) > 0)",
+              "legendFormat": "success"
+            }
+          ]
+        },
+        {
+          "id": 203,
+          "type": "timeseries",
+          "title": "Jobs: completed (period)",
+          "description": "Job completion rate: successes and failures by reason (BackoffLimitExceeded, ImagePullBackOff, ...).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 10,
+            "x": 14,
+            "y": 14
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(rate(kretto_jobs_succeeded_total{action=~\"$action\"}[$__rate_interval]))",
+              "legendFormat": "success"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (reason) (rate(kretto_jobs_failed_total{action=~\"$action\"}[$__rate_interval]))",
+              "legendFormat": "failed: {{reason}}"
+            }
+          ]
+        },
+        {
+          "id": 204,
+          "type": "timeseries",
+          "title": "Event bus: parked and dropped",
+          "description": "Parked Job events — a precursor of drops (alert KrettoJobEventsParked); kind=terminal drops mean a lost outcome (critical KrettoTerminalEventsDropped). Zero/empty in a healthy run.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 22
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kretto_job_events_parked",
+              "legendFormat": "parked jobs"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (kind) (increase(kretto_job_events_dropped_total[$__range]))",
+              "legendFormat": "dropped: {{kind}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "type": "row",
+      "title": "CronJobs",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "panels": [
+        {
+          "id": 301,
+          "type": "stat",
+          "title": "CronJob: status",
+          "description": "Number of CronJobs in state active / suspended (spec.suspend = !params.enabled).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 4,
+            "x": 0,
+            "y": 15
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "count by (status) (kretto_cronjob_status{action=~\"$action\"})",
+              "legendFormat": "{{status}}"
+            }
+          ]
+        },
+        {
+          "id": 302,
+          "type": "timeseries",
+          "title": "CronJob: runs (period)",
+          "description": "Job runs started by CronJobs over the period (trigger=schedule|manual).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 10,
+            "x": 4,
+            "y": 15
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (action) (increase(kretto_cronjob_jobs_total{action=~\"$action\"}[$__range]))",
+              "legendFormat": "{{action}}"
+            }
+          ]
+        },
+        {
+          "id": 303,
+          "type": "timeseries",
+          "title": "CronJob: active jobs",
+          "description": "CronJob object status.active: how many Jobs of each CronJob are running right now.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 10,
+            "x": 14,
+            "y": 15
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (name) (kretto_cronjob_active_jobs{action=~\"$action\"})",
+              "legendFormat": "{{name}}"
+            }
+          ]
+        },
+        {
+          "id": 304,
+          "type": "timeseries",
+          "title": "CronJob: time since last schedule / success",
+          "description": "Seconds since the CronJob was last scheduled / last succeeded. Growing value means the schedule is not firing.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 21
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "time() - kretto_cronjob_last_schedule_timestamp_seconds{action=~\"$action\"}",
+              "legendFormat": "{{action}} schedule"
+            },
+            {
+              "refId": "B",
+              "expr": "time() - kretto_cronjob_last_success_timestamp_seconds{action=~\"$action\"}",
+              "legendFormat": "{{action}} success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 400,
+      "type": "row",
+      "title": "Queues",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "panels": [
+        {
+          "id": 401,
+          "type": "timeseries",
+          "title": "Queues: waiting and processing",
+          "description": "length — queued; processing — in flight (for stream this is PEL depth, shared across pods: take max).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (queue_name) (kretto_queue_length)",
+              "legendFormat": "{{queue_name}} waiting"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (queue_name) (kretto_queue_processing_length)",
+              "legendFormat": "{{queue_name}} processing"
+            }
+          ]
+        },
+        {
+          "id": 402,
+          "type": "timeseries",
+          "title": "Queue head (stream), seconds",
+          "description": "Stream only: list queues have no per-message timestamp.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (queue_name) (kretto_queue_oldest_age_seconds)",
+              "legendFormat": "{{queue_name}}"
+            }
+          ]
+        },
+        {
+          "id": 403,
+          "type": "timeseries",
+          "title": "DLQ by reason",
+          "description": "Non-data reasons (k8s_forbidden, id_reused, limit_misconfigured, k8s_validation_error) fire a critical alert.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (reason) (rate(kretto_dlq_total{action=~\"$action\"}[$__rate_interval]))",
+              "legendFormat": "{{reason}}"
+            }
+          ]
+        },
+        {
+          "id": 404,
+          "type": "timeseries",
+          "title": "Queues: time since last poll",
+          "description": "Seconds since the queue was last polled (empty long-polls count too). Growing value means nobody is reading the queue.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "time() - kretto_queue_last_poll_timestamp_seconds",
+              "legendFormat": "{{queue_name}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 500,
+      "type": "row",
+      "title": "Webhook delivery",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "panels": [
+        {
+          "id": 501,
+          "type": "stat",
+          "title": "Delivery: failure ratio",
+          "description": "result != ok: auth/auth_source — our credentials, http_4xx/5xx — receiver, timeout/network — transport.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 17
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.05
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.2
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(sum(rate(kretto_webhook_delivery_attempts_total{result!=\"ok\",action=~\"$action\"}[$__rate_interval])) or vector(0)) / clamp_min((sum(rate(kretto_webhook_delivery_attempts_total{action=~\"$action\"}[$__rate_interval])) or vector(0)), 0.001)",
+              "legendFormat": "failed"
+            }
+          ]
+        },
+        {
+          "id": 502,
+          "type": "timeseries",
+          "title": "Webhook delivery: undelivered records",
+          "description": "Pending/Retrying — delivery in progress; Failed — attempt budget exhausted, waiting for replay.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 10,
+            "x": 6,
+            "y": 17
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (state) (kretto_webhook_delivery_state{state!=\"Delivered\"})",
+              "legendFormat": "{{state}}"
+            }
+          ]
+        },
+        {
+          "id": 503,
+          "type": "timeseries",
+          "title": "Delivery: attempts by result",
+          "description": "Delivery attempts by outcome: ok, http_4xx, http_5xx, timeout, network, auth, auth_source.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 17
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (result) (rate(kretto_webhook_delivery_attempts_total{action=~\"$action\"}[$__rate_interval]))",
+              "legendFormat": "{{result}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 600,
+      "type": "row",
+      "title": "Admission",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "panels": [
+        {
+          "id": 601,
+          "type": "timeseries",
+          "title": "Admission: validator requests by decision",
+          "description": "Validating webhook requests by decision: allowed / denied.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 18
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (result) (rate(kretto_validating_webhook_requests_total{action=~\"$action\"}[$__rate_interval]))",
+              "legendFormat": "{{result}}"
+            }
+          ]
+        },
+        {
+          "id": 602,
+          "type": "timeseries",
+          "title": "Admission: processing errors",
+          "description": "Webhook request processing errors (invalid_content_type, read_body, decode, unmarshal_error, marshal_response, marshal_patch). Empty in a healthy run.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 18
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (error) (increase(kretto_validating_webhook_requests_error_total[$__range]))",
+              "legendFormat": "validating: {{error}}"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (error) (increase(kretto_mutating_webhook_requests_error_total[$__range]))",
+              "legendFormat": "mutating: {{error}}"
+            }
+          ]
+        },
+        {
+          "id": 603,
+          "type": "stat",
+          "title": "Webhook certificate: time left",
+          "description": "Seconds until the admission webhook certificate expires (red below 1 day, orange below 7 days).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 0,
+            "y": 26
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 86400
+                  },
+                  {
+                    "color": "green",
+                    "value": 604800
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kretto_webhook_cert_expiry_seconds",
+              "legendFormat": "time left"
+            }
+          ]
+        },
+        {
+          "id": 604,
+          "type": "stat",
+          "title": "Webhook handlers: validating",
+          "description": "Handlers in ValidatingWebhookConfiguration (expected 5).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 8,
+            "y": 26
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background",
+            "graphMode": "none",
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kretto_validating_webhook_handler_count",
+              "legendFormat": "validating"
+            }
+          ]
+        },
+        {
+          "id": 605,
+          "type": "stat",
+          "title": "Webhook handlers: mutating",
+          "description": "Handlers in MutatingWebhookConfiguration (expected 2).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 16,
+            "y": 26
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background",
+            "graphMode": "none",
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kretto_mutating_webhook_handler_count",
+              "legendFormat": "mutating"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 700,
+      "type": "row",
+      "title": "Limiter",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "panels": [
+        {
+          "id": 701,
+          "type": "timeseries",
+          "title": "Limiter: pod usage by Action",
+          "description": "Limiter usage (weight = execution parallelism) against the effective Action limit.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 10,
+            "x": 0,
+            "y": 19
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (action) (kretto_limiter_pods_used{action=~\"$action\"})",
+              "legendFormat": "{{action}} used"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (action) (kretto_limiter_limit{action=~\"$action\"})",
+              "legendFormat": "{{action}} limit"
+            }
+          ]
+        },
+        {
+          "id": 702,
+          "type": "timeseries",
+          "title": "Limiter: utilization by Action",
+          "description": "pods_used / limit per Action (Actions without a limit are not shown). 90% threshold matches KrettoLimiterSaturated.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 10,
+            "y": 19
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.9
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (action) (kretto_limiter_pods_used{action=~\"$action\"}) / (sum by (action) (kretto_limiter_limit{action=~\"$action\"}) > 0)",
+              "legendFormat": "{{action}}"
+            }
+          ]
+        },
+        {
+          "id": 703,
+          "type": "stat",
+          "title": "Limiter: platform utilization",
+          "description": "Sum of used pods / platform ceiling (--kretto-max-total-pods). 90% threshold matches KrettoLimiterMaxPods.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 18,
+            "y": 19
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.9
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(kretto_limiter_pods_used) / sum(kretto_platform_capacity_pods)",
+              "legendFormat": "platform"
+            }
+          ]
+        },
+        {
+          "id": 704,
+          "type": "stat",
+          "title": "Limiter: platform capacity",
+          "description": "Platform-wide pod ceiling (--kretto-max-total-pods / KRETTO_MAX_TOTAL_PODS). Series is absent when the parameter is not set (no false zero).",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 6,
+            "x": 0,
+            "y": 27
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ]
+            },
+            "colorMode": "background"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "kretto_platform_capacity_pods",
+              "legendFormat": "capacity"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+# Observability templates and their gates: metrics.enabled, alerting, grafanaDashboard, serviceMonitor.
+suite: observability resources and their gates
+templates:
+  - templates/prometheusrule.yaml
+  - templates/grafana-dashboard.yaml
+  - templates/servicemonitor.yaml
+release:
+  name: kretto
+  namespace: kretto
+tests:
+  - it: renders nothing with default values
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders the PrometheusRule when alerting is enabled
+    set:
+      alerting.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/prometheusrule.yaml
+      - isKind:
+          of: PrometheusRule
+        template: templates/prometheusrule.yaml
+
+  - it: renders no PrometheusRule when metrics are disabled
+    set:
+      metrics.enabled: false
+      alerting.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: templates/prometheusrule.yaml
+
+  - it: renders the Grafana dashboard ConfigMap
+    set:
+      grafanaDashboard.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/grafana-dashboard.yaml
+      - isKind:
+          of: ConfigMap
+        template: templates/grafana-dashboard.yaml
+      - equal:
+          path: metadata.name
+          value: kretto-dashboard
+        template: templates/grafana-dashboard.yaml
+
+  - it: renders the ServiceMonitor with protobuf scraping
+    set:
+      metrics.serviceMonitor.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/servicemonitor.yaml
+      - isKind:
+          of: ServiceMonitor
+        template: templates/servicemonitor.yaml
+      - equal:
+          path: spec.endpoints[0].scrapeProtocols
+          value:
+            - ProtobufDelim
+        template: templates/servicemonitor.yaml

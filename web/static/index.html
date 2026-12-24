@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The kretto mark: a tile with the 中 engraving and a seam between the IS and k8s (BRAND-CONTRACT § 6).
+         The favicon is the same engraving but without the contour gap: at 16px the gap is unreadable and turns
+         the icon into a "tile with a hole". -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2315181c'/%3E%3Cpath d='M39.8 35H31.7V67h8.1M60.2 67h8.1V35h-8.1' fill='none' stroke='%23ffb020' stroke-width='7'/%3E%3Cpath d='M50 0v100' stroke='%23ffb020' stroke-width='7'/%3E%3C/svg%3E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kretto</title>
+    <!-- Theme before the first paint (anti-FOUC). An external file from public/ — no inline script
+         is needed, so CSP script-src 'self' covers it without a nonce. -->
+    <script src="./theme-boot.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

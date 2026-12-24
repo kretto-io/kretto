@@ -1,0 +1,11 @@
+/kretto
+/krettoctl
+*.log
+**/node_modules/**
+web/static/dist/
+web/static/coverage/
+coverage.out
+*.pb
+.env*
+!.env.example
+*.tsbuildinfo

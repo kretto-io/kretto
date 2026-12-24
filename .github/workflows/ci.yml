@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/static/package-lock.json
+      - name: Install dependencies
+        working-directory: web/static
+        run: npm ci
+      - name: Type check
+        working-directory: web/static
+        run: npm run lint
+      - name: Unit tests
+        working-directory: web/static
+        run: npm run test
+      - name: Build
+        working-directory: web/static
+        run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ui-dist
+          path: web/static/dist
+          retention-days: 1
+
+  go:
+    needs: ui
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: web/static/dist
+      - name: gofmt
+        run: |
+          files=$(gofmt -l .)
+          if [ -n "$files" ]; then
+            echo "gofmt would reformat:"
+            echo "$files"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+      - name: go build
+        run: go build ./...
+      - name: go test (race)
+        run: go test ./... -race -count=1
+      - name: OpenAPI spec is up to date
+        run: make openapi-check

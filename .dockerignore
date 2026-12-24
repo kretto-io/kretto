@@ -1,0 +1,22 @@
+# Build context: only what `go build` and the UI build need.
+.git
+.github
+.gitlab*
+.gitignore
+.vscode
+charts
+docs
+cert
+Makefile
+metadata.yaml
+metadata.yaml.example
+config.yaml.example
+.env*
+*.pb
+coverage.out
+web/static/coverage
+web/static/node_modules
+*.tsbuildinfo
+*.log
+kretto
+krettoctl

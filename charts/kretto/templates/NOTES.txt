@@ -1,0 +1,192 @@
+{{- if .Values.service }}
+  {{- if contains "NodePort" .Values.service.type }}
+export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "kretto.fullname" . }})
+export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+Application is available at: http://$NODE_IP:$NODE_PORT
+  {{- else if contains "LoadBalancer" .Values.service.type }}
+Waiting for LoadBalancer IP assignment...
+Run the following command to check status:
+  kubectl get svc --namespace {{ .Release.Namespace }} -w {{ include "kretto.fullname" . }}
+  {{- else if contains "ClusterIP" .Values.service.type }}
+Application is deployed as ClusterIP service.
+
+To access the main application from your local machine:
+  kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "kretto.fullname" . }} 8080:{{ .Values.service.port }}
+Then visit: http://localhost:8080
+  {{- end }}
+{{- end }}
+
+---
+🎯 **Deployment Summary**
+------------------------
+Release name: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Main service: {{ include "kretto.fullname" . }} (type: {{ .Values.service.type }})
+Main port: {{ .Values.service.port }}
+Replicas: {{ .Values.replicaCount }}
+Image: {{ include "kretto.image" (dict "root" . "image" .Values.image) }}
+
+🔒 **Validating Webhook Configuration**
+--------------------------------------
+Webhook enabled: true
+Webhook port: {{ .Values.webhook.port }} (HTTPS)
+Certificate source: {{ .Values.webhook.certificateSource.type }}
+{{- if eq .Values.webhook.certificateSource.type "generate" }}
+Secret name: {{ include "kretto.webhookSecretName" . }} (auto-generated)
+Certgen image: {{ .Values.webhook.certificateSource.certgen.image.repository }}:{{ .Values.webhook.certificateSource.certgen.image.tag }}
+{{- else if eq .Values.webhook.certificateSource.type "existing" }}
+Secret name: {{ .Values.webhook.certificateSource.existingSecretName }}
+{{- else if eq .Values.webhook.certificateSource.type "certManager" }}
+Issuer: {{ .Values.webhook.certificateSource.certManager.issuerKind }}/{{ .Values.webhook.certificateSource.certManager.issuerName }}
+Certificate duration: {{ .Values.webhook.certificateSource.certManager.duration }}
+{{- end }}
+
+⚠️  IMPORTANT: The ValidatingWebhookConfiguration is created programmatically 
+   by the application on startup. It may take a few seconds after the pod is 
+   running for the webhook to become active.
+
+{{- $healthPort := .Values.probes.healthProbePort | toString | default "" -}}
+{{- if ne $healthPort "" }}
+
+🏥 **Health Probes Configuration**
+----------------------------------
+Health probes: enabled
+Health probe port: {{ $healthPort }}
+Liveness probe: {{ .Values.probes.livenessProbe.path }} (initialDelay: {{ .Values.probes.livenessProbe.initialDelaySeconds }}s, period: {{ .Values.probes.livenessProbe.periodSeconds }}s)
+Readiness probe: {{ .Values.probes.readinessProbe.path }} (initialDelay: {{ .Values.probes.readinessProbe.initialDelaySeconds }}s, period: {{ .Values.probes.readinessProbe.periodSeconds }}s)
+{{- else }}
+
+🏥 **Health Probes Configuration**
+----------------------------------
+Health probes: disabled
+{{- end }}
+
+{{- if .Values.metrics.enabled }}
+
+📊 **Metrics Configuration**
+--------------------------
+Metrics enabled: true
+Metrics endpoint: {{ .Values.metrics.path }}
+{{- if and .Values.metrics.port (ne (int .Values.metrics.port) (int .Values.service.port)) }}
+Metrics port (container): {{ .Values.metrics.port }} (separate from main port)
+Metrics service port: {{ .Values.metrics.servicePort | default .Values.metrics.port }}
+{{- else }}
+Metrics are served on the main port ({{ .Values.service.port }}) at {{ .Values.metrics.path }}
+{{- end }}
+
+{{- if .Values.metrics.serviceMonitor.enabled }}
+ServiceMonitor: enabled (scrape interval: {{ .Values.metrics.serviceMonitor.interval }})
+{{- else }}
+ServiceMonitor: disabled
+{{- end }}
+{{- else }}
+
+📊 **Metrics Configuration**
+--------------------------
+Metrics enabled: false
+{{- end }}
+
+{{- if .Values.pprof.enabled }}
+
+🔬 **Profiling (pprof) Configuration**
+---------------------------------------
+pprof: enabled
+pprof port: {{ .Values.pprof.port }}
+Access profiling data via pod port-forward:
+  kubectl port-forward --namespace {{ .Release.Namespace }} pod/<pod-name> {{ .Values.pprof.port }}:{{ .Values.pprof.port }}
+  go tool pprof -http=:6060 http://localhost:{{ .Values.pprof.port }}/debug/pprof/heap
+{{- else }}
+
+🔬 **Profiling (pprof) Configuration**
+---------------------------------------
+pprof: disabled (set pprof.enabled=true to enable)
+{{- end }}
+
+---
+🌍 **All Environment Variables (as injected into the pod)**
+--------------------------------------------------------
+{{- if .Values.env }}
+# User-defined variables:
+{{- range .Values.env }}
+  - {{ .name }}: {{ .value }}
+{{- end }}
+{{- end }}
+
+{{- /* Automatically added variables */ -}}
+{{- $hasMetricsPort := false }}
+{{- $hasHealthPort := false }}
+{{- $hasLivenessEndpoint := false }}
+{{- $hasReadinessEndpoint := false }}
+{{- $hasPprofPort := false }}
+{{- if .Values.env }}
+  {{- range .Values.env }}
+    {{- if eq .name "METRICS_PORT" }}{{ $hasMetricsPort = true }}{{ end }}
+    {{- if eq .name "KUBE_HEALTH_PROBE_PORT" }}{{ $hasHealthPort = true }}{{ end }}
+    {{- if eq .name "KUBE_LIVENESS_ENDPOINT_NAME" }}{{ $hasLivenessEndpoint = true }}{{ end }}
+    {{- if eq .name "KUBE_READINESS_ENDPOINT_NAME" }}{{ $hasReadinessEndpoint = true }}{{ end }}
+    {{- if eq .name "KUBE_PPROF_PORT" }}{{ $hasPprofPort = true }}{{ end }}
+  {{- end }}
+{{- end }}
+
+# Auto-injected variables:
+{{- if and .Values.metrics.enabled .Values.metrics.port (ne (int .Values.metrics.port) (int .Values.service.port)) }}
+  {{- if not $hasMetricsPort }}
+  - METRICS_PORT: {{ .Values.metrics.port }}
+  {{- end }}
+{{- end }}
+{{- if .Values.pprof.enabled }}
+  {{- if not $hasPprofPort }}
+  - KUBE_PPROF_PORT: {{ .Values.pprof.port }}
+  {{- end }}
+{{- end }}
+  - WEBHOOK_PORT: {{ .Values.webhook.port }}
+{{- if ne ($healthPort | toString) "8081" }}
+  {{- if not $hasHealthPort }}
+  - KUBE_HEALTH_PROBE_PORT: {{ $healthPort }}
+  {{- end }}
+{{- end }}
+{{- $livenessPath := .Values.probes.livenessProbe.path | toString -}}
+{{- if and (ne $healthPort "") (ne $livenessPath "/healthz") }}
+  {{- if not $hasLivenessEndpoint }}
+  - KUBE_LIVENESS_ENDPOINT_NAME: {{ $livenessPath }}
+  {{- end }}
+{{- end }}
+{{- $readinessPath := .Values.probes.readinessProbe.path | toString -}}
+{{- if and (ne $healthPort "") (ne $readinessPath "/readyz") }}
+  {{- if not $hasReadinessEndpoint }}
+  - KUBE_READINESS_ENDPOINT_NAME: {{ $readinessPath }}
+  {{- end }}
+{{- end }}
+
+# System variables:
+  - KRETTO_NAMESPACE: (from fieldRef: metadata.namespace)
+
+---
+📋 **Useful Commands**
+---------------------
+# Check pod status
+kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/instance={{ .Release.Name }}"
+
+# View logs
+kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/instance={{ .Release.Name }}"
+
+{{- if and .Values.metrics.enabled .Values.metrics.port (ne (int .Values.metrics.port) (int .Values.service.port)) }}
+# Access metrics directly (if exposed)
+kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "kretto.fullname" . }} 8081:{{ .Values.metrics.servicePort | default .Values.metrics.port }}
+# Then visit: http://localhost:8081{{ .Values.metrics.path }}
+{{- end }}
+
+{{- if .Values.pprof.enabled }}
+# Access pprof (profiling) — get pod name, then port-forward:
+kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/instance={{ .Release.Name }}"
+kubectl port-forward --namespace {{ .Release.Namespace }} pod/<pod-name> {{ .Values.pprof.port }}:{{ .Values.pprof.port }}
+go tool pprof -http=:6060 http://localhost:{{ .Values.pprof.port }}/debug/pprof/heap
+{{- end }}
+
+{{- if .Values.metrics.serviceMonitor.enabled }}
+# Check ServiceMonitor status
+kubectl get servicemonitor --namespace {{ .Release.Namespace }} {{ include "kretto.fullname" . }}
+{{- end }}
+
+# Describe deployment for troubleshooting
+kubectl describe deployment --namespace {{ .Release.Namespace }} {{ include "kretto.fullname" . }}

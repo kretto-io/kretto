@@ -1,0 +1,83 @@
+name: Bug report
+description: Report something that behaves differently from what you expect
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make kretto better! Please fill in the fields below.
+
+        - Do not paste tokens, passwords or other secrets — redact them before submitting.
+        - Found a security vulnerability? Follow SECURITY.md instead of opening a public issue.
+        - Have a usage question or an idea to discuss? Use the Discussions tab.
+
+  - type: textarea
+    id: describe
+    attributes:
+      label: What happened
+      description: What you were doing and what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Steps, the Action manifest, the request or the queue message that triggers the bug.
+      placeholder: |
+        1. Create an Action with ...
+        2. Submit a task ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Fill in the fields that apply.
+      value: |
+        - kretto version (chart / image tag):
+        - Installation: Helm chart kretto / kretto-action / kustomize / other:
+        - Kubernetes version and distribution:
+        - Number of nodes (control plane / workers):
+        - Redis: version, standalone or Sentinel:
+        - Queue mode: List / Streams; webhook delivery: on / off:
+        - HTTP API or web console used; auth mode: Bearer / session:
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and manifests
+      description: Operator logs, Kubernetes events, and the Action / ActionExecution YAML (redact secrets).
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround / mitigation
+      description: Any workaround or mitigation you have found.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that helps to understand the problem.
+    validations:
+      required: false

@@ -1,0 +1,70 @@
+# Declarative Actions template: rendering from actions.list and the sidecar guards.
+suite: declarative actions
+templates:
+  - templates/actions-declarative.yaml
+release:
+  name: kretto
+  namespace: kretto
+capabilities:
+  majorVersion: 1
+  minorVersion: 29
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders an Action from actions.list
+    set:
+      actions.enabled: true
+      actions.list:
+        report:
+          spec:
+            params:
+              enabled: true
+            spec:
+              container:
+                name: main
+                image: example/app:1.0
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Action
+      - equal:
+          path: metadata.name
+          value: report
+
+  - it: fails when sidecars are set without actions.sidecarsEnabled
+    set:
+      actions.enabled: true
+      actions.list:
+        report:
+          spec:
+            spec:
+              sidecars:
+                - name: proxy
+                  image: example/proxy:1.0
+    asserts:
+      - failedTemplate:
+          errorMessage: "actions.list.report: sidecars require actions.sidecarsEnabled=true (k8s >= 1.29 or 1.28 with SidecarContainers=true)"
+
+  - it: renders sidecars when sidecarsEnabled is true on Kubernetes 1.29
+    set:
+      actions.enabled: true
+      actions.sidecarsEnabled: true
+      actions.list:
+        report:
+          spec:
+            spec:
+              sidecars:
+                - name: proxy
+                  image: example/proxy:1.0
+    asserts:
+      - hasDocuments:
+          count: 1
+      - contains:
+          path: spec.spec.sidecars
+          content:
+            name: proxy
+            image: example/proxy:1.0

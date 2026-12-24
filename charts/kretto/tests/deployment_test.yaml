@@ -1,0 +1,187 @@
+# Deployment tests: memory defaults, derived GOMEMLIMIT, CLI flags and the extra* knobs.
+suite: deployment memory, flags and extras
+templates:
+  - templates/deployment.yaml
+release:
+  name: kretto
+  namespace: kretto
+tests:
+  - it: renders memory requests/limits and the derived GOMEMLIMIT
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 64Mi
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.memory
+          value: 16Mi
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "60397977"
+      - notExists:
+          path: spec.template.spec.containers[0].args
+      - notExists:
+          path: spec.template.spec.containers[0].envFrom
+
+  - it: derives GOMEMLIMIT from resources.limits.memory and goMemLimit.ratio
+    set:
+      resources.limits.memory: 128Mi
+      goMemLimit.ratio: 0.5
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "67108864"
+
+  - it: omits GOMEMLIMIT when goMemLimit is disabled
+    set:
+      goMemLimit.enabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "GOMEMLIMIT")]
+
+  - it: lets an explicit GOMEMLIMIT in env win over the derived value
+    set:
+      env:
+        - name: GOMEMLIMIT
+          value: 1Gi
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: 1Gi
+
+  - it: renders featureGates as one sorted --feature-gates flag
+    set:
+      featureGates:
+        SidecarContainers: true
+        Other: false
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - "--feature-gates=Other=false,SidecarContainers=true"
+
+  - it: appends extraArgs after the feature-gates flag
+    set:
+      featureGates:
+        SidecarContainers: true
+      extraArgs:
+        - "--log-level=debug"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - "--feature-gates=SidecarContainers=true"
+            - "--log-level=debug"
+
+  - it: renders envRenderConfigMap as a configMapRef in envFrom
+    set:
+      envRenderConfigMap:
+        LOG_LEVEL: info
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            configMapRef:
+              name: kretto-env-config
+
+  - it: renders envRenderSecret as a secretRef in envFrom
+    set:
+      envRenderSecret:
+        TOKEN: s3cret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            secretRef:
+              name: kretto-env
+
+  - it: adds extra containers to the operator pod
+    set:
+      extraContainers:
+        - name: metrics-proxy
+          image: busybox:1.36
+    asserts:
+      - contains:
+          path: spec.template.spec.containers
+          content:
+            name: metrics-proxy
+            image: busybox:1.36
+
+  - it: applies podLabels and podAnnotations to the pod template
+    set:
+      podLabels:
+        team: ops
+      podAnnotations:
+        note: hi
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels.team
+          value: ops
+      - equal:
+          path: spec.template.metadata.annotations.note
+          value: hi
+
+  - it: renders scheduling knobs from values
+    set:
+      nodeSelector:
+        pool: jobs
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: jobs
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: pool
+                    operator: In
+                    values: [jobs]
+      hostAliases:
+        - ip: 10.0.0.1
+          hostNames: [redis.local]
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector.pool
+          value: jobs
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+      - exists:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution
+      - equal:
+          path: spec.template.spec.hostAliases[0].ip
+          value: 10.0.0.1
+
+  - it: renders standard and extended resource quantities
+    set:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 128Mi
+          ephemeral-storage: 1Gi
+          hugepages-2Mi: 64Mi
+        requests:
+          cpu: 250m
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+          value: 500m
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 128Mi
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits["ephemeral-storage"]
+          value: 1Gi
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits["hugepages-2Mi"]
+          value: 64Mi
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+          value: 250m

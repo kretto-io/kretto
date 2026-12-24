@@ -1,0 +1,12 @@
+Action {{ .Values.name }} applied in namespace {{ default .Release.Namespace .Values.namespace }}.
+
+Image: {{ include "kretto.image" .Values.job.container.image }} (imagePullPolicy: {{ .Values.job.container.imagePullPolicy }})
+
+Verify:
+  kubectl -n {{ default .Release.Namespace .Values.namespace }} get action {{ .Values.name }}
+  kubectl -n {{ default .Release.Namespace .Values.namespace }} get action {{ .Values.name }} -o jsonpath='{.spec.spec.container.image}{"\n"}'
+
+Keep in mind:
+  * the Action name is the job_type of incoming tasks — changing it requires a migration;
+  * a new image applies to subsequent runs; Jobs already running keep the old one;
+  * when spec.cron is set, the controller updates the CronJob within seconds.

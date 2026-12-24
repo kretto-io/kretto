@@ -1,0 +1,175 @@
+# kretto-action values (Action, kretto.io/v1alpha1).
+# The structure mirrors ActionSpec, split into meaningful blocks:
+#   params -> spec.params   (limit, retention, extractFields, result delivery)
+#   cron   -> spec.cron     (schedule)
+#   job    -> spec.spec     (Job definition: containers, volumes, network)
+#
+# Rule: an empty block or field is NOT written to the object, so the CRD and webhook
+# defaults keep working.
+
+# ── Metadata ─────────────────────────────────────────────────────────────────
+
+# Action name. Contract: the same value becomes job_type on incoming tasks and the
+# ActionExecution name. DNS-1123 label. Renaming creates a new Action — tasks already
+# queued will not reach it.
+name: report
+
+# Namespace of the operator (and of the calling system). Empty => the release namespace (--namespace).
+namespace: ""
+
+# Extra labels and annotations of the object (the chart adds the app.kubernetes.io/* ones).
+labels: {}
+annotations: {}
+
+# ── spec.params ──────────────────────────────────────────────────────────────
+params:
+  # Whether the Action accepts tasks. The CRD default is false; here it is enabled explicitly.
+  enabled: true
+
+  # Maximum number of concurrent tasks (limiter). >= 0; CRD default is 10.
+  # The limit counts pods: an execution takes `parallelism` slots.
+  limit: 10
+
+  # Allow a manual CronJob run outside the schedule (only when cron is set).
+  manualRun: false
+
+  # Extract payload fields into the pod's env/labels.
+  # name: ^[A-Z][A-Z0-9_]*$; targets: env and/or labels; fieldPaths: at least one JSON path.
+  extractFields: []
+  #  - name: USER_ID
+  #    targets: [env, labels]
+  #    fieldPaths: ["$.user.id", "$.user.uid"]
+
+  # Execution history (ActionExecution) retention.
+  ttlExecutions:
+    maxItems: 100     # 1..1000, CRD default 100
+    maxAge: 168h      # Go duration, max 720h (enforced by the CRD/webhook), default 168h
+
+  # ── Result delivery ──
+  # The whole completion block is written to the object only when webhook.url is set.
+  completion:
+    webhook:
+      # Empty => no webhook (the result lives only in the CRD/API).
+      # Format: ^https?://.+$
+      url: ""
+
+      method: POST                      # POST | PUT | PATCH (default POST)
+      timeoutSeconds: 30                # 1..300 (default 30)
+      dialTimeoutSeconds: 5             # 1..60 (default 5)
+      successStatuses: [200, 201, 202, 204]   # which response codes count as success
+
+      # Static request headers.
+      headers: {}
+      #  X-Source: kretto
+
+      # Headers whose values are read from a Secret in the namespace.
+      headersFromSecrets: {}
+      #  X-Token:
+      #    name: is-webhook-token
+      #    key: token
+
+      # TLS: a Secret of type kubernetes.io/tls (tls.crt, tls.key, optional ca.crt).
+      tls:
+        secretName: ""
+        insecureSkipVerify: false
+
+      # Retry policy. Unset => CRD defaults: 10 attempts, 1s..5m, multiplier 2.0.
+      # retryPolicy:
+      #   maxAttempts: 10                # 1..100
+      #   initialBackoff: 1s             # Go duration
+      #   maxBackoff: 5m                 # Go duration
+      #   backoffMultiplier: "2.0"       # string, ^[1-9]+(\.[0-9]+)?$
+
+      # Authentication. basicAuth and bearerToken are mutually exclusive.
+      # auth:
+      #   basicAuth:
+      #     username: is
+      #     password: {name: is-webhook-basic, key: password}
+      #   bearerToken:
+      #     tokenSecretRef: {name: is-webhook-token, key: token}
+
+      # Delivery proxy (auth is optional, basic).
+      # proxy:
+      #   url: http://proxy.example:3128
+      #   auth:
+      #     username: is
+      #     password: {name: is-proxy, key: password}
+
+# ── spec.cron ────────────────────────────────────────────────────────────────
+cron:
+  # Empty => the Action runs only on demand (API/Redis); no CronJob is created.
+  schedule: ""                  # e.g. "*/15 * * * *"
+  timeZone: ""                  # IANA, e.g. Europe/Moscow (empty => UTC)
+  concurrencyPolicy: Allow      # Allow | Forbid | Replace (default Allow)
+
+# ── spec.spec: Job definition ─────────────────────────────────────────────────
+job:
+  # The main container (required).
+  container:
+    name: "main-container"      # empty => main-container
+    # Image is assembled from parts: <registry>/<repository>[:<tag>][@<digest>].
+    # At least one of tag/digest is required (otherwise Kubernetes pulls `latest` and the
+    # chart fails). With both set the manifest gets repo:tag@sha256:... — kubelet pulls by
+    # digest, the tag stays for readability.
+    image:
+      registry: registry.example       # platform registry only (schema allowlist)
+      repository: is/report            # without tag or digest
+      tag: "0.1.0"                     # v1.2.3 | r1.2.3 | 1.2.3 (latest/main are rejected)
+      digest: ""                       # "sha256:<64 hex>" => takes priority over the tag
+    imagePullPolicy: IfNotPresent   # Always | IfNotPresent | Never
+    command: []                 # entrypoint; empty => taken from the image
+    args: []                    # empty => the task payload is passed as args
+    env: []                     # corev1.EnvVar
+    #  - name: LOG_LEVEL
+    #    value: info
+    envFrom: []                 # corev1.EnvFromSource
+    #  - configMapRef: {name: is-config}
+    resources: {}               # requests/limits (corev1.ResourceRequirements)
+    #  requests: {cpu: 100m, memory: 128Mi}
+    #  limits: {cpu: 500m, memory: 512Mi}
+    volumeMounts: []            # corev1.VolumeMount
+    #  - {name: data, mountPath: /data}
+
+  # Extra containers: same shape as container, name is required.
+  initContainers: []
+  #  - name: migrate
+  #    image: registry.example/is/report@sha256:...
+
+  # Native sidecar containers. Enable only after checking the cluster:
+  #   >= 1.29 — SidecarContainers is on by default;
+  #   1.28    — requires --feature-gates=SidecarContainers=true on kretto;
+  #   < 1.28  — not supported.
+  sidecarsEnabled: false
+  sidecars: []
+  #  - name: proxy
+  #    image: registry.example/is/proxy@sha256:...
+
+  activeDeadlineSeconds: 1800        # >= 300, default 1800
+  backoffLimit: 6                    # >= 0, default 6; 0 = no retries (a meaningful zero)
+  # Job pod counts: parallelism — how many run at once, completions — how many must succeed.
+  # When completions is not set it equals parallelism if parallelism > 1, otherwise 1.
+  # Only the plain (non-Indexed) fan-out is supported (no Indexed completions mode).
+  parallelism: 1                     # 1..100, default 1 (one task — one pod)
+  completions: null                  # 1..100; null => derived from parallelism, not written to the object
+  ttlSecondsAfterFinished: 3600      # >= 300, default 3600
+  terminationGracePeriodSeconds: null   # null => use the cluster default; 0 is allowed
+
+  imagePullSecrets: []          # [{name: is-registry}]
+  nodeSelector: {}              # {pool: jobs}
+  serviceAccountName: ""        # platform field: the value must come from the allowlist
+  dnsConfig: {}                 # corev1.PodDNSConfig as is
+  volumes: []                   # emptyDir | hostPath | configMap | secret | persistentVolumeClaim
+  #  - name: data
+  #    emptyDir: {}
+
+  # Network isolation for the Action pods (the operator creates the NetworkPolicy).
+  networkPolicy:
+    enabled: false              # false => no NetworkPolicy
+    allowSameNamespace: true    # traffic inside the namespace (default true)
+    allowDNS: true              # DNS to kube-system (default true)
+    restrictIngress: false      # also default-deny inbound traffic
+    allowEgressToNamespaces: [] # max 32, e.g. [redis]
+    allowEgressToCIDRs: []      # max 32; a /0 CIDR is rejected
+    allowEgressPorts: []        # max 16, 1..65535
+    allowEgressToAPIServer: false
+

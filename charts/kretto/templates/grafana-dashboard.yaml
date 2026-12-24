@@ -1,0 +1,28 @@
+{{- /*
+Grafana dashboard ConfigMap (dashboard file: charts/kretto/dashboards/kretto-overview.json).
+Picked up by the kube-prometheus-stack sidecar via the grafana_dashboard label; rendered only when
+metrics are enabled, because the panels read kretto_*.
+*/ -}}
+{{- if and .Values.metrics.enabled .Values.grafanaDashboard.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kretto.fullname" . }}-dashboard
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+    {{- with .Values.grafanaDashboard.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- if or .Values.grafanaDashboard.folder .Values.grafanaDashboard.annotations }}
+  annotations:
+    {{- with .Values.grafanaDashboard.folder }}
+    grafana_folder: {{ . | quote }}
+    {{- end }}
+    {{- with .Values.grafanaDashboard.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- end }}
+data:
+  kretto-overview.json: |-
+{{ .Files.Get "dashboards/kretto-overview.json" | indent 4 }}
+{{- end }}

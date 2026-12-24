@@ -1,0 +1,58 @@
+# envRenderConfigMap / envRenderSecret: rendered objects, their names and tpl on values.
+suite: envRenderConfigMap and envRenderSecret objects
+templates:
+  - templates/env-configmap.yaml
+  - templates/secret-env.yaml
+release:
+  name: kretto
+  namespace: kretto
+tests:
+  - it: renders nothing when both maps are empty
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders envRenderConfigMap into a ConfigMap and applies tpl to values
+    set:
+      envRenderConfigMap:
+        LOG_LEVEL: info
+        CALLBACK: "http://{{ .Release.Name }}:8080"
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/env-configmap.yaml
+      - isKind:
+          of: ConfigMap
+        template: templates/env-configmap.yaml
+      - equal:
+          path: metadata.name
+          value: kretto-env-config
+        template: templates/env-configmap.yaml
+      - equal:
+          path: data.LOG_LEVEL
+          value: info
+        template: templates/env-configmap.yaml
+      - equal:
+          path: data.CALLBACK
+          value: "http://kretto:8080"
+        template: templates/env-configmap.yaml
+
+  - it: renders envRenderSecret into a Secret with base64 values
+    set:
+      envRenderSecret:
+        TOKEN: s3cret
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/secret-env.yaml
+      - isKind:
+          of: Secret
+        template: templates/secret-env.yaml
+      - equal:
+          path: metadata.name
+          value: kretto-env
+        template: templates/secret-env.yaml
+      - equal:
+          path: data.TOKEN
+          value: czNjcmV0
+        template: templates/secret-env.yaml

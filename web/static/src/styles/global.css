@@ -1,0 +1,241 @@
+/*
+ * Global application styles.
+ *
+ * Palette and typography live in the tokens: role values in src/theme/tokens.ts, their
+ * distribution to AntD in ConfigProvider (src/App.tsx). Only what AntD lacks is here:
+ *  - `color-scheme` and the `body` background before React initialises (light-flash guard);
+ *  - palette roles as CSS variables --app-* (set by ThemeCssVars from the same tokens) —
+ *    the rules below take colours from there rather than literals, so the palette stays in one place;
+ *  - `--app-mono` — the mono stack for IDs/cron/JSON: in AntD the mono token covers only `code`
+ *    (mono is banned for prose and mandatory for IDs);
+ *  - the status dot: the role colour is set by the StateTag component, "breathing" only for `run`;
+ *  - `.rowact` — row actions appear on hover/focus-within;
+ *  - tonal primary/danger buttons: AntD 5 has no `primaryBg` token, and the rule
+ *    "soft background + coloured text at rest, fill + white label on hover"
+ *    is set by the design.
+ *
+ * `data-theme` is set by useTheme() (src/hooks/useTheme.ts), and before the first paint by the
+ * inline script in index.html.
+ */
+
+html {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  /* Until --app-bg-layout is set (JS has not run yet) the declaration is invalid and the
+     canvas background is driven by `color-scheme` — dark for the dark theme, with no flash. */
+  background: var(--app-bg-layout);
+}
+
+/* Caret selection: neutral in the light palettes, the accent in the dark one. */
+::selection {
+  background: var(--app-selection);
+  color: var(--app-selection-ink);
+}
+
+/* Mono — IDs/ActionExecution only, cron expressions and JSON. */
+.app-mono {
+  font-family: var(--app-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status dot: "dot + word" instead of chips. The colour comes from the role tokens. */
+.app-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+/* The only motion in the UI is the "running" status breathing. */
+.app-dot--run {
+  animation: app-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes app-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-dot--run {
+    animation: none;
+  }
+}
+
+/* Table row actions: Button type="text", visible on hover/focus-within. */
+.rowact {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+tr:hover .rowact,
+tr:focus-within .rowact {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowact {
+    transition: none;
+  }
+}
+
+/* Row action button: 26px, no border (AntD `Button type="text"` idiom). */
+.ant-table-row .rowact.ant-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+/*
+ * Copyable ID cell (queue tables, `CopyableId`): the text is truncated to the column width,
+ * the copy button stays on the same line. With AntD the inline text took the full width of
+ * the cell and pushed the button under the ID; the flex row rules that out.
+ */
+html .app-copy-id.ant-typography {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+html .app-copy-id.ant-typography > code {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html .app-copy-id .app-copy-id__copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  margin-inline-start: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+html .app-copy-id .app-copy-id__copy:hover,
+html .app-copy-id .app-copy-id__copy:focus-visible {
+  opacity: 1;
+}
+
+/*
+ * Row density 46px: cell padding 11px 16px with 13.5px text.
+ * The `html` prefix is needed for the rule to beat AntD styles (including `size="small"`),
+ * which are injected into <head> after this file.
+ */
+html .ant-table-wrapper .ant-table-thead > tr > th {
+  padding: 11px 16px;
+}
+
+html .ant-table-wrapper .ant-table-tbody > tr > td {
+  padding: 11px 16px;
+  font-size: 13.5px;
+}
+
+/*
+ * The action strip in the page header (`PageHeader`). A flex item shrinks to min-content by
+ * default, and the `Last updated: ...` label broke up across characters.
+ * Here items do not shrink but wrap whole: selects, buttons and time
+ * stay readable, and the strip simply moves to the next line.
+ */
+.app-page-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.app-page-actions .ant-space-item {
+  flex: 0 0 auto;
+}
+
+/*
+ * The key table cell — the entity name (Job, Action, CronJob, ActionExecution): mono
+ * and a neutral colour, not a "blue link". In the same table,
+ * relation links (Action, Job Name) sit nearby — their blue is the sign of navigation to another section.
+ * Hovering the row highlights the name with the accent: you can see where a row click leads.
+ */
+.app-entity {
+  color: var(--app-text);
+  font-family: var(--app-mono);
+  font-size: 12.5px;
+}
+
+.app-entity:hover,
+tr:hover .app-entity,
+tr:focus-within .app-entity {
+  color: var(--app-accent-text);
+}
+
+/*
+ * KPI card caption leading to a filtered section: it stays the heading text (a prose link is
+ * plain text underlined on hover), not a blue link.
+ */
+.app-metric-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-metric-link:hover,
+.app-metric-link:focus-visible {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/*
+ * Tonal buttons. The `html` prefix is not decoration: AntD injects its styles into <head>
+ * after this file, and at equal specificity its rules would win.
+ */
+html .ant-btn-primary:not(:disabled) {
+  background: var(--app-accent-soft-solid);
+  border-color: var(--app-accent);
+  color: var(--app-accent-text);
+  font-weight: 500;
+}
+
+html .ant-btn-primary:not(:disabled):hover,
+html .ant-btn-primary:not(:disabled):active {
+  background: var(--app-accent-strong);
+  border-color: var(--app-accent-strong);
+  color: var(--app-accent-strong-ink);
+}
+
+/* A danger action (Delete job): the same logic as primary. */
+html .ant-btn-dangerous:not(.ant-btn-primary):not(.ant-btn-text):not(.ant-btn-link):not(:disabled) {
+  background: var(--app-error-soft-solid);
+  border-color: var(--app-error);
+  color: var(--app-error);
+}
+
+html .ant-btn-primary.ant-btn-dangerous:not(:disabled) {
+  background: var(--app-error-soft-solid);
+  border-color: var(--app-error);
+  color: var(--app-error);
+}
+
+html .ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link):not(:disabled):hover,
+html .ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link):not(:disabled):active {
+  background: var(--app-error-strong);
+  border-color: var(--app-error-strong);
+  color: var(--app-error-strong-ink);
+}
+

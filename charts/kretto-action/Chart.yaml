@@ -1,0 +1,23 @@
+apiVersion: v2
+name: kretto-action
+description: Action CR (kretto.io/v1alpha1) for the kretto operator
+home: https://github.com/kretto-io/kretto
+sources:
+  - https://github.com/kretto-io/kretto
+type: application
+version: 0.2.1
+appVersion: "v0.31.8"
+# The kretto operator needs Kubernetes >= 1.28; older clusters are rejected by Helm.
+kubeVersion: ">=1.28.0-0"
+keywords:
+  - kretto
+  - action
+  - operator
+# Icon for Artifact Hub and chart repositories: the file in this chart directory, served by the public repo.
+icon: https://raw.githubusercontent.com/kretto-io/kretto/main/charts/kretto-action/icon.svg
+annotations:
+  artifacthub.io/category: integration-delivery
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/changes: |
+    - kind: changed
+      description: Application version updated to v0.31.8

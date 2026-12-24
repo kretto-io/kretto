@@ -1,0 +1,164 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kretto.fullname" . }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  {{- with .Values.strategy }}
+  strategy:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "kretto.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "kretto.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with include "kretto.imagePullSecrets" . }}
+      {{ . | nindent 6 }}
+      {{- end }}
+      serviceAccountName: {{ include "kretto.serviceAccountName" . }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      # Non-default on purpose: Docker-link variables (enableServiceLinks) would let a Service named
+      # `redis` or `metrics` override REDIS_PORT/METRICS_PORT and break startup.
+      enableServiceLinks: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      dnsConfig:
+        options:
+          - name: ndots
+            value: '1'
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: {{ include "kretto.image" (dict "root" . "image" .Values.image) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if or .Values.featureGates .Values.extraArgs }}
+          args:
+            {{- include "kretto.featureGatesArg" . | nindent 12 }}
+            {{- with .Values.extraArgs }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+            {{- if and .Values.metrics.enabled .Values.metrics.port (ne (int .Values.metrics.port) (int .Values.service.port)) }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+            - name: webhook
+              containerPort: {{ .Values.webhook.port }}
+              protocol: TCP
+            {{- $healthPort := .Values.probes.healthProbePort | toString }}
+            {{- if ne $healthPort "" }}
+            - name: health
+              containerPort: {{ $healthPort }}
+              protocol: TCP
+            {{- end }}
+            {{- if .Values.pprof.enabled }}
+            - name: pprof
+              containerPort: {{ .Values.pprof.port }}
+              protocol: TCP
+            {{- end }}
+          {{- if eq (include "kretto.healthProbeEnabled" .) "true" }}
+          livenessProbe:
+          {{- include "kretto.probe" (dict "probe" .Values.probes.livenessProbe "ctx" .) | nindent 12 }}
+          readinessProbe:
+          {{- include "kretto.probe" (dict "probe" .Values.probes.readinessProbe "ctx" .) | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: webhook-tls
+              mountPath: /etc/webhook/certs
+              readOnly: true
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- if or .Values.envRenderSecret .Values.envRenderConfigMap .Values.extraEnvFrom }}
+          envFrom:
+            {{- if .Values.envRenderSecret }}
+            - secretRef:
+                name: {{ include "kretto.fullname" . }}-env
+            {{- end }}
+            {{- if .Values.envRenderConfigMap }}
+            - configMapRef:
+                name: {{ include "kretto.envConfigMapName" . }}
+            {{- end }}
+            {{- with .Values.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          env:
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- include "kretto.metricsPortEnv" . | nindent 12 }}
+            {{- include "kretto.goMemLimitEnv" . | nindent 12 }}
+            {{- include "kretto.webBasePathEnv" . | nindent 12 }}
+            {{- include "kretto.webCspModeEnv" . | nindent 12 }}
+            {{- include "kretto.webAuthEnv" . | nindent 12 }}
+            {{- include "kretto.webhookEnv" . | nindent 12 }}
+            {{- include "kretto.healthProbeEnv" . | nindent 12 }}
+            {{- include "kretto.livenessEndpointEnv" . | nindent 12 }}
+            {{- include "kretto.readinessEndpointEnv" . | nindent 12 }}
+            {{- include "kretto.pprofEnv" . | nindent 12 }}
+            {{- include "kretto.leaderElectionEnv" . | nindent 12 }}
+            {{- include "kretto.instanceNameEnv" . | nindent 12 }}
+            - name: KRETTO_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            # Required by the owner resolver (Pod → ReplicaSet → Deployment); without it the code
+            # falls back to os.Hostname().
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+        {{- with .Values.extraContainers }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.hostAliases }}
+      hostAliases:
+        {{- range .Values.hostAliases }}
+        - ip: {{ .ip }}
+          hostnames:
+          {{- range .hostNames }}
+          - {{ . }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      volumes:
+        - name: webhook-tls
+          secret:
+            secretName: {{ include "kretto.webhookSecretName" . }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}

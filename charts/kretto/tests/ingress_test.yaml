@@ -1,0 +1,36 @@
+# Ingress template: rendered only with ingress.enabled and carries the configured class and host.
+suite: ingress
+templates:
+  - templates/ingress.yaml
+release:
+  name: kretto
+  namespace: kretto
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders the Ingress with the configured class and host
+    set:
+      ingress.enabled: true
+      ingress.className: nginx
+      ingress.hosts:
+        - host: kretto.example.com
+          paths:
+            - path: /
+              pathType: Prefix
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Ingress
+      - equal:
+          path: metadata.name
+          value: kretto
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+      - equal:
+          path: spec.rules[0].host
+          value: kretto.example.com

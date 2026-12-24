@@ -1,0 +1,335 @@
+{{- /*
+PrometheusRule with the operator's alerts.
+
+Severity contract:
+  critical — the on-call must act now: data or outcomes are being lost, admission or execution is down;
+  warning  — a heads-up: risk of degradation, act during business hours.
+There is deliberately no "info" class: if nobody has to do anything about it, it belongs in a panel or
+a recording rule, not an alert.
+*/ -}}
+{{- if and .Values.metrics.enabled .Values.alerting.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "kretto.fullname" . }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+    {{- with .Values.alerting.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .Values.alerting.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  groups:
+    - name: kretto.critical
+      rules:
+        - alert: KrettoRedisUnavailable
+          expr: |-
+            kretto_redis_available == 0
+          for: 2m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Redis is unavailable or not serving (2m)"
+            description: >-
+              Admission answers 503 and queues are not consumed. Readiness probes do not depend on
+              Redis, so this metric is the only signal: check Redis itself, PING and the credentials.
+
+        - alert: KrettoAccept5xx
+          expr: |-
+            sum(rate(kretto_http_requests_total{code=~"5.."}[5m]))
+              / clamp_min(sum(rate(kretto_http_requests_total[5m])), 0.001) > 0.05
+          for: 10m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Admission: 5xx share above 5% (10m)"
+            description: >-
+              Calling systems cannot create Jobs. Check kretto_redis_available, the Kubernetes API
+              and the admission webhooks.
+
+        - alert: KrettoQueueNotConsumed
+          expr: |-
+            (sum(kretto_queue_length{queue_name=~".*:queued"}) > 0)
+              and ((sum(increase(kretto_tasks_total[15m])) or vector(0)) == 0)
+          for: 10m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Queue has tasks but nothing is consumed (10m)"
+            description: >-
+              The queue is not empty, yet no task has been consumed in 15 minutes
+              (kretto_tasks_total is flat) — the processing loop stalled while the process is alive.
+              Check the leader, kretto_workers_status and the worker_queue logs.
+
+        - alert: KrettoLimiterSlotLeak
+          expr: |-
+            (sum(kretto_limiter_pods_used) > 0)
+              and ((sum(kretto_jobs{state=~"Active|Suspended"}) or vector(0)) == 0)
+          for: 15m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Limiter holds capacity while no Job is unfinished (15m)"
+            description: >-
+              Phantom reservations: new tasks never start and the delayed queue grows.
+              Inspect /debug/limiter.
+
+        - alert: KrettoTerminalEventsDropped
+          expr: |-
+            (increase(kretto_job_events_dropped_total{kind="terminal"}[15m]) > 0)
+              or (kretto_job_events_dropped_total{kind="terminal"} > 0
+                  unless kretto_job_events_dropped_total{kind="terminal"} offset 15m)
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "A Job completion event was lost (terminal)"
+            description: >-
+              The result will never reach the ActionExecution or the limiter: the slot stays taken
+              and the calling system waits forever. Check kretto_job_events_parked and the hub logs.
+
+        - alert: KrettoWorkerUnhealthy
+          expr: |-
+            kretto_workers_status{status="unhealthy"} == 1
+          for: 3m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "A component reports itself unhealthy (3m)"
+            description: >-
+              A worker or client is unhealthy: check its logs, Redis and the Kubernetes API.
+              Paused for more than 15 minutes deserves its own review — a pause is not meant to last.
+
+        - alert: KrettoSecretLost
+          expr: |-
+            kretto_secret_loaded{component="auth"} == 0
+          for: 5m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Credentials from the Secret are gone (5m)"
+            description: >-
+              Authentication and every outbound call will fail. Check the Secret and its mount.
+
+        - alert: KrettoDeliveryAuthRegression
+          expr: |-
+            (increase(kretto_webhook_delivery_attempts_total{result=~"auth|auth_source"}[15m]) > 0)
+              or (kretto_webhook_delivery_attempts_total{result=~"auth|auth_source"} > 0
+                  unless kretto_webhook_delivery_attempts_total{result=~"auth|auth_source"} offset 15m)
+          for: 5m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Delivery: credential regression (auth/auth_source)"
+            description: >-
+              `auth` — the receiver answers 401/403 to our credentials; `auth_source` — the Secret
+              cannot be read. Every delivery for that Action stops until it is fixed.
+
+        - alert: KrettoNoTargets
+          expr: |-
+            absent(up{namespace="{{ .Release.Namespace }}",pod=~"{{ include "kretto.fullname" . }}-.*"} == 1)
+          for: 5m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "No kretto pod is being scraped (5m)"
+            description: >-
+              Total blindness: check the ServiceMonitor, the metrics port and whether Prometheus can
+              reach the pods. A single pod restarting is KrettoScrapeGap/warning.
+
+        - alert: KrettoOutcomeLostSurge
+          expr: |-
+            (sum(increase(kretto_actionexecutions_unknown_total[1h])) > 3)
+              or (sum(kretto_actionexecutions_unknown_total) > 3
+                  unless sum(kretto_actionexecutions_unknown_total offset 1h) > 0)
+          for: 5m
+          labels:
+            severity: critical
+            component: kretto
+          annotations:
+            summary: "Systemic outcome loss (>3 in an hour)"
+            description: >-
+              Not a single case: the reconciler cannot find the Job (`job_missing`) or a Deleted
+              event was applied (`event_deleted`). Check ActionExecutions in Unknown state and the
+              reconciler logs.
+
+    - name: kretto.warning
+      rules:
+        - alert: KrettoPendingStuck
+          expr: |-
+            max by (queue_name) (kretto_queue_processing_length{queue_name=~".*:queued"}) > 0
+          for: 10m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Messages stay \"in processing\" longer than 10 minutes"
+            description: >-
+              Delivered but never acknowledged: a stuck handler or a killed pod. For stream queues
+              this is the PEL depth — aggregate with max, not sum (the PEL is shared across pods).
+              Compare with kretto_queue_processing_stale_total.
+
+        - alert: KrettoDlqAbnormal
+          expr: |-
+            (sum by (reason, action) (increase(kretto_dlq_total{reason=~"k8s_forbidden|id_reused|limit_misconfigured|k8s_validation_error"}[15m])) > 0)
+              or (sum by (reason, action) (kretto_dlq_total{reason=~"k8s_forbidden|id_reused|limit_misconfigured|k8s_validation_error"}) > 0
+                  unless sum by (reason, action) (kretto_dlq_total{reason=~"k8s_forbidden|id_reused|limit_misconfigured|k8s_validation_error"} offset 15m) > 0)
+          for: 5m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "DLQ: a configuration or code reason, not bad input"
+            description: >-
+              Records sit in the DLQ with reason {{ "{{" }} $labels.reason {{ "}}" }} — a configuration
+              or code error rather than a bad payload. Fix the cause, then requeue (API or UI button).
+
+        - alert: KrettoDelayedBacklog
+          expr: |-
+            (sum(kretto_queue_length{queue_name=~".*:delayed:.*"}) > 0)
+              and (sum(kretto_limiter_pods_used) < sum(kretto_limiter_limit))
+          for: 10m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Delayed backlog grows while capacity is free (10m)"
+            description: >-
+              Tasks are not re-issued even though the limit is not exhausted: re-issue is broken,
+              not capacity. Check worker_delayed_queue and kretto_tasks_moved_to_delayed_total.
+              Delayed queues of disabled Actions are included — their backlog accumulates unprocessed.
+
+        - alert: KrettoLimiterSaturated
+          expr: |-
+            kretto_limiter_pods_used / on (action) kretto_limiter_limit >= 0.9
+          for: 15m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Action limit at 90%+ (15m)"
+            description: >-
+              Saturation is the limiter doing its job: growing queues and latency are expected.
+              Either raise the limit or find out why the Action hits the ceiling.
+
+        - alert: KrettoLimiterMaxPods
+          expr: |-
+            sum(kretto_limiter_pods_used) / kretto_limiter_max_total_pods >= 0.9
+          for: 15m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Platform pod ceiling at 90%+ (15m)"
+            description: >-
+              From here the delayed queue grows for every Action. Plan capacity or revisit
+              --kretto-max-total-pods.
+
+        - alert: KrettoStreamHeadOld
+          expr: |-
+            max by (queue_name) (kretto_queue_oldest_age_seconds) > 300
+          for: 10m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Stream queue head waits longer than 5 minutes (10m)"
+            description: >-
+              Tasks accumulate: input growth or a degrading consumer. Stream queues only — list
+              queues carry no per-message timestamp, so use queue_length plus last_poll_timestamp there.
+
+        - alert: KrettoJobsWaiting
+          expr: |-
+            sum by (reason) (kretto_jobs_waiting{reason=~"ErrImagePull|ImagePullBackOff|CreateContainerConfigError|FailedCreate"}) > 0
+          for: 10m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Job does not start for a cluster-side reason (10m)"
+            description: >-
+              The Job pod does not start: image, quota, admission or the ServiceAccount.
+              Check `kubectl describe pod` and the namespace events.
+
+        - alert: KrettoJobEventsParked
+          expr: |-
+            kretto_job_events_parked > 0
+          for: 10m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Job events are parked: delivery lags (10m)"
+            description: >-
+              A precursor to drops: if kretto_job_events_dropped_total{kind="terminal"} grows at the
+              same time, that is already critical (KrettoTerminalEventsDropped).
+
+        - alert: KrettoDeliveryFailed
+          expr: |-
+            kretto_webhook_delivery_state{state="Failed"} > 0
+          for: 15m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Failed deliveries awaiting replay (15m)"
+            description: >-
+              The attempt budget is exhausted: the receiver will not learn the result until the record
+              is replayed (UI button or requeue API). Inspect status.delivery.attempts[] of the record.
+
+{{- if .Values.alerting.nativeHistograms }}
+        - alert: KrettoDeliverySlow
+          expr: |-
+            histogram_quantile(0.95, sum by (action) (rate(kretto_webhook_delivery_attempt_duration_seconds[10m]))) > 10
+          for: 15m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Delivery: attempt p95 above 10 s (15m)"
+            description: >-
+              The receiver is slow well before the attempt budget runs out — warn the integration.
+              Requires protobuf scraping and Prometheus >= 3. A single slow response produces no
+              quantile: at least two observations are needed inside the window.
+{{- end }}
+
+        - alert: KrettoScrapeGap
+          expr: |-
+            up{namespace="{{ .Release.Namespace }}",pod=~"{{ include "kretto.fullname" . }}-.*"} == 0
+          for: 10m
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "A kretto pod is not being scraped (10m)"
+            description: >-
+              One pod dropped out of scraping (restart, network, metrics port): compare with the pod
+              state. If no pod is scraped at all, that is KrettoNoTargets/critical.
+
+        - alert: KrettoCertExpiring
+          expr: |-
+            kretto_webhook_cert_expiry_seconds < 7*24*3600
+          for: 1h
+          labels:
+            severity: warning
+            component: kretto
+          annotations:
+            summary: "Admission webhook certificate expires within 7 days"
+            description: >-
+              Renew the certificate: the built-in generator rotates it automatically; with the
+              `existing` source check the Secret it comes from.
+{{- with .Values.alerting.extraRuleGroups }}
+{{- toYaml . | nindent 4 }}
+{{- end }}
+{{- end }}

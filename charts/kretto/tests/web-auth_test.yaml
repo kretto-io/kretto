@@ -1,0 +1,74 @@
+# API perimeter: credential Secret name, explicit anonymous opt-in and credential leak guards.
+suite: web auth
+templates:
+  - templates/deployment.yaml
+release:
+  name: kretto
+  namespace: kretto
+tests:
+  - it: renders no auth envs by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "WEB_AUTH_SECRET_NAME")]
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "WEB_AUTH_ALLOW_ANONYMOUS")]
+
+  - it: passes web.auth.secretName as WEB_AUTH_SECRET_NAME
+    set:
+      web.auth.secretName: kretto-auth
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: WEB_AUTH_SECRET_NAME
+            value: kretto-auth
+
+  - it: passes web.auth.allowAnonymous as WEB_AUTH_ALLOW_ANONYMOUS
+    set:
+      web.auth.allowAnonymous: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: WEB_AUTH_ALLOW_ANONYMOUS
+            value: "true"
+
+  - it: fails when secretName and allowAnonymous are set together
+    set:
+      web.auth.secretName: kretto-auth
+      web.auth.allowAnonymous: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "web.auth.secretName and web.auth.allowAnonymous are mutually exclusive"
+
+  - it: fails when credentials are placed in envRenderSecret
+    set:
+      envRenderSecret:
+        password-hash: "$2a$04$FW0/HiArrFfnU8CGG6mWluQhvnJgEGbXGc6SuRXoOy7b4qb/H41be"
+    asserts:
+      - failedTemplate:
+          errorMessage: "envRenderSecret.password-hash: API credentials must come from an existing Secret via web.auth.secretName, not from values"
+
+  - it: fails when a bearer token is placed in envRenderSecret
+    set:
+      envRenderSecret:
+        bearer-token: sk-demo
+    asserts:
+      - failedTemplate:
+          errorMessage: "envRenderSecret.bearer-token: API credentials must come from an existing Secret via web.auth.secretName, not from values"
+
+  - it: lets an explicit WEB_AUTH_ALLOW_ANONYMOUS entry in env win
+    set:
+      web.auth.allowAnonymous: true
+      env:
+        - name: WEB_AUTH_ALLOW_ANONYMOUS
+          value: "false"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: WEB_AUTH_ALLOW_ANONYMOUS
+            value: "false"
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "WEB_AUTH_ALLOW_ANONYMOUS")].value
+          value: "false"

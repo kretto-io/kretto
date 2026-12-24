@@ -1,0 +1,300 @@
+# CRDs configuration
+crds:
+  enabled: true
+
+# Global settings (registry and imagePullSecrets override per-image values)
+global:
+  registry: ""
+  imagePullSecrets: []
+
+replicaCount: 1
+
+# Deployment rollout strategy. Matters when leader election is on: a new pod does not
+# become Ready while the leader still holds the Lease, so RollingUpdate with
+# maxUnavailable: 0 (k8s default) cannot replace the pod and the rollout hangs.
+# Recreate is deterministic: the old pod is removed first, then the new one starts.
+strategy:
+  type: Recreate
+
+# Maximum pod graceful shutdown time (k8s default is 30s).
+# With strategy=Recreate the admission downtime window is ≈ grace + start of the new pod.
+# Lower it only after worker shutdown, leader lease and result delivery are verified.
+terminationGracePeriodSeconds: 30
+
+# Leader election (k8s Lease, coordination.k8s.io/v1).
+# Guarantees that only one pod is active when several replicas run: the others still
+# serve health/metrics and the webhook server, stay NotReady and wait for the lease.
+# Requires permissions on leases in the namespace (see templates/rbac.yaml).
+leaderElection:
+  enabled: true
+  id: kretto-leader
+
+image:
+  registry: ""
+  repository: kretto
+  pullPolicy: IfNotPresent
+  # Immutable release tag (not `latest`). Keep in sync with appVersion/CI_COMMIT_TAG.
+  tag: "v0.31.8"
+  # When set, the digest wins over the tag: kubelet pulls by digest, the tag stays for humans.
+  digest: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+podAnnotations: {}
+podLabels: {}
+
+# Extra volumes and mounts for file-based settings (OTLP headers, Pyroscope basic auth,
+# Redis TLS material) — such secrets are mounted as files, never passed via env.
+# Full example: charts/kretto/README.md, section "File-based settings".
+extraVolumes: []
+extraVolumeMounts: []
+
+# Env entries passed to the container verbatim (name/value or valueFrom); an explicit entry wins
+# over the generated one with the same name.
+env: []
+
+# Additional env sources (ConfigMap/Secret) on top of env, envRenderConfigMap and envRenderSecret.
+# Example: extraEnvFrom: [{ configMapRef: { name: kretto-extra-env } }]
+extraEnvFrom: []
+
+# Env map rendered into a ConfigMap `<fullname>-env-config` and attached with envFrom
+# (keys are env variable names, values are tpl-rendered).
+envRenderConfigMap: {}
+
+# Env map rendered into a Secret `<fullname>-env` and attached with envFrom (keys are env variable
+# names, values are tpl-rendered). Prefer this over env/extraEnvFrom for credentials.
+envRenderSecret: {}
+
+# One `--feature-gates=Key=true,Key2=false` argument; known gate: SidecarContainers
+# (on Kubernetes 1.28 sidecars also need actions.sidecarsEnabled=true).
+featureGates: {}
+
+# Extra container arguments appended after the generated ones, e.g. "-v=2".
+extraArgs: []
+
+# Extra containers for the operator pod (full container spec); env and resources are not
+# managed by the chart.
+extraContainers: []
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+service:
+  type: ClusterIP
+  port: 8080
+  # nodePort: 30080   # used only when type=NodePort
+
+# Web UI
+web:
+  # Base path the SPA is served under (a sub-path in k8s, e.g. /kretto).
+  # Passed to the container as WEB_BASE_PATH. Empty means the root path.
+  # The value is validated at startup: only [A-Za-z0-9._~-] segments are allowed
+  # (it is injected into <base href> and into an inline script); otherwise the service
+  # refuses to start. The X-Forwarded-Prefix header from the ingress takes precedence
+  # and is checked by the same rule: an invalid value is ignored, the one below is used.
+  basePath: ""
+  # Content-Security-Policy mode: enforce (default) | report-only | off.
+  # Passed to the container as WEB_CSP_MODE. `off` removes XSS protection in the UI;
+  # the other headers (nosniff, X-Frame-Options, Referrer-Policy) are still sent.
+  cspMode: enforce
+  # API/UI credentials from an existing Secret (keys: username + password-hash, and/or bearer-token*).
+  # Without a source or allowAnonymous=true the process refuses to start; both at once fail the render.
+  auth:
+    secretName: ""
+    allowAnonymous: false
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: kretto.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Idle RSS of the operator is ~63 MB: limits.memory below that means OOMKill under load.
+# Keep GOMEMLIMIT (see goMemLimit) below limits.memory so the Go runtime returns memory
+# to the OS instead of the container being killed.
+resources:
+  limits:
+    memory: 64Mi
+  requests:
+    cpu: 100m
+    memory: 16Mi
+
+# GOMEMLIMIT = resources.limits.memory × ratio; must stay below limits.memory. enabled needs
+# resources.limits.memory (bytes or Ki/Mi/Gi/Ti/k/M/G/T); a GOMEMLIMIT entry in env wins.
+# enabled=false: the env is unset and the process falls back to 90% of the cgroup limit.
+goMemLimit:
+  enabled: true
+  ratio: 0.9
+
+rbac:
+  create: true
+
+podSecurityContext: {}
+securityContext: {}
+nodeSelector: {}
+affinity: {}
+tolerations: []
+hostAliases: []
+
+actions:
+  # Optional declarative Actions owned by Helm/Argo. For an independent release
+  # use charts/kretto-action instead.
+  enabled: false
+
+  # Native sidecar containers in an Action:
+  #   >= 1.29 — SidecarContainers is enabled by default;
+  #   1.28    — requires --feature-gates=SidecarContainers=true on kretto;
+  #   < 1.28  — not supported.
+  # For actions.list with sidecars set this to true explicitly.
+  sidecarsEnabled: false
+
+  list: {}
+
+metrics:
+  # enabled=true (default) + port != service.port → a dedicated metrics server and a port
+  # in Service/ServiceMonitor.
+  # enabled=true + port == service.port → /metrics is served by the web server (no separate server).
+  # enabled=false → the pod gets METRICS_PORT="": the application serves /metrics on no port at
+  # all and forcibly disables OTel instrumentation of Redis/tracing (see config/conf.go).
+  # An explicit METRICS_PORT in .Values.env takes precedence over this behaviour.
+  enabled: true
+  port: 9091
+  path: /metrics
+  # nodePort: 30091     # Service NodePort for metrics, used only when service.type=NodePort
+  # servicePort: 9091   # Service port for metrics; defaults to metrics.port
+
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    honorLabels: false
+    # scrapeProtocols — scrape protocol. Native histograms are
+    # transported over protobuf only, so the list is non-empty by default: without it there
+    # are no histograms at all (only `_sum`/`_count`, no quantiles).
+    # Requires prometheus-operator with the scrapeProtocols field and Prometheus >= 3;
+    # an empty list means the field is not rendered (text scrape sees "blind" histograms).
+    scrapeProtocols:
+      - ProtobufDelim
+    labels: {}
+      #release: kube-prometheus-stack
+    annotations: {}
+    relabelings: []
+    metricRelabelings: []
+
+alerting:
+  # enabled — render the PrometheusRule with alerts (requires prometheus-operator: the
+  # prometheusrules.monitoring.coreos.com CRD). The rules reference our metrics, so with
+  # metrics.enabled=false the block is not rendered (no up/metrics means the alerts are meaningless).
+  enabled: false
+  # nativeHistograms — include rules based on histograms (histogram_quantile over a native series).
+  # Requires protobuf scraping (metrics.serviceMonitor.scrapeProtocols: [ProtobufDelim]) and
+  # Prometheus >= 3: on a text scrape a histogram exposes only _sum/_count and the rule stays silent.
+  nativeHistograms: false
+  # labels — PrometheusRule labels used for Alertmanager routing
+  # (in kube-prometheus-stack this is usually release: kube-prometheus-stack)
+  labels: {}
+  # annotations — shared PrometheusRule annotations (e.g. a runbook_url pointing at a runbook base)
+  annotations: {}
+  # extraRuleGroups — additional rule groups in prometheus-operator format
+  # (local thresholds/overrides; the built-in groups cannot be replaced)
+  extraRuleGroups: []
+
+grafanaDashboard:
+  # enabled — render the ConfigMap with the "kretto — overview" dashboard (the
+  # kube-prometheus-stack sidecar picks it up by the grafana_dashboard: "1" label).
+  # Requires metrics.enabled=true: the panels read kretto_*, and with metrics disabled
+  # the dashboard is not rendered.
+  enabled: false
+  # labels — ConfigMap labels for the Grafana sidecar
+  labels:
+    grafana_dashboard: "1"
+  # folder — Grafana folder (grafana_folder annotation, honoured by the kube-prometheus-stack sidecar).
+  folder: ""
+  # annotations — extra ConfigMap annotations
+  annotations: {}
+
+pprof:
+  enabled: false
+  port: 8082
+
+webhook:
+  port: 8443
+
+  # Certificate source
+  certificateSource:
+    # "generate": generate automatically
+    # "existing": use an existing Secret
+    # "certManager": obtain via cert-manager
+    type: generate
+
+    # For type "existing"
+    existingSecretName: "" # Name of the existing Secret holding the certificate
+
+    # For type "certManager"
+    certManager:
+      # Name of the Certificate referenced by cert-manager.io/inject-ca-from.
+      # Empty means <fullname>-webhook (backward compatibility).
+      certificateName: ""
+      issuerName: ""
+      issuerKind: Issuer # Issuer / ClusterIssuer
+      duration: 8760h    # 1 year
+      renewBefore: 720h  # 30 days
+
+    # For type "generate"
+    certgen:
+      image:
+        registry: docker.io
+        repository: jkroepke/kube-webhook-certgen
+        tag: 1.8.5
+        pullPolicy: IfNotPresent
+      resources:
+        limits:
+          cpu: 100m
+          memory: 128Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+
+  # Cleanup job settings used when the webhook is removed
+  cleanup:
+    image:
+      registry: docker.io
+      repository: bitnami/kubectl
+      # bitnami/kubectl publishes no semver tags; pin the multi-arch digest instead.
+      tag: ""
+      digest: "sha256:9b58231669c7c371ecd976626a61d72ae7e46326f30932e8934a087f5f26fbd8"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 200m
+        memory: 128Mi
+      requests:
+        cpu: 100m
+        memory: 64Mi
+
+probes:
+  healthProbePort: 8081
+
+  livenessProbe:
+    path: /healthz
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 3
+    successThreshold: 1
+    failureThreshold: 3
+
+  readinessProbe:
+    path: /readyz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    successThreshold: 1
+    failureThreshold: 5

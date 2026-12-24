@@ -1,0 +1,50 @@
+{{- if eq .Values.webhook.certificateSource.type "generate" }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "kretto.fullname" . }}-cert-gen
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-6"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "kretto.fullname" . }}-cert-gen
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-6"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["create", "get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "kretto.fullname" . }}-cert-gen
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-6"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "kretto.fullname" . }}-cert-gen
+subjects:
+- kind: ServiceAccount
+  name: {{ include "kretto.fullname" . }}-cert-gen
+  namespace: {{ .Release.Namespace }}
+{{- end }}

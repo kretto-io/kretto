@@ -1,0 +1,13 @@
+{{- if .Values.envRenderConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kretto.envConfigMapName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" . | nindent 4 }}
+data:
+{{- range $key, $val := .Values.envRenderConfigMap }}
+  {{ $key }}: {{ tpl ($val | toString) $ | quote }}
+{{- end }}
+{{- end }}

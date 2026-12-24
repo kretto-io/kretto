@@ -1,0 +1,42 @@
+# kretto-action: the Action object from the default values and its guard rails.
+suite: kretto-action
+templates:
+  - templates/action.yaml
+release:
+  name: report
+  namespace: kretto
+capabilities:
+  majorVersion: 1
+  minorVersion: 29
+tests:
+  - it: renders the Action from the default values
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Action
+      - isAPIVersion:
+          of: kretto.io/v1alpha1
+      - equal:
+          path: metadata.name
+          value: report
+      - equal:
+          path: metadata.namespace
+          value: kretto
+
+  - it: fails when sidecars are set without sidecarsEnabled
+    set:
+      job.sidecarsEnabled: false
+      job.sidecars:
+        - name: proxy
+          image: registry.example/is/proxy:1.0
+    asserts:
+      - failedTemplate:
+          errorMessage: "job.sidecars requires job.sidecarsEnabled=true (k8s >= 1.29 or 1.28 with SidecarContainers=true)"
+
+  - it: fails when namespace differs from the release namespace
+    set:
+      namespace: other
+    asserts:
+      - failedTemplate:
+          errorMessage: "values.namespace (other) must match the release namespace (kretto): the operator webhook is namespace-scoped"

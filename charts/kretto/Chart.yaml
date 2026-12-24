@@ -1,0 +1,56 @@
+apiVersion: v2
+name: kretto
+description: >-
+  Kubernetes operator that executes Action jobs for private information systems:
+  Redis queue → Job/CronJob → result delivery (webhook / poll API).
+home: https://github.com/kretto-io/kretto
+sources:
+  - https://github.com/kretto-io/kretto
+# Icon for Artifact Hub and chart repositories: the file in this chart directory, served by the public repo.
+icon: https://raw.githubusercontent.com/kretto-io/kretto/main/charts/kretto/icon.svg
+keywords:
+  - kubernetes
+  - operator
+  - jobs
+  - redis
+  - webhooks
+
+# Native sidecar containers need Kubernetes >= 1.29 (1.28 with SidecarContainers=true on kretto);
+# older clusters are rejected by Helm.
+kubeVersion: ">=1.28.0-0"
+
+# A chart can be either an 'application' or a 'library' chart.
+#
+# Application charts are a collection of templates that can be packaged into versioned archives
+# to be deployed.
+#
+# Library charts provide useful utilities or functions for the chart developer. They're included as
+# a dependency of application charts to inject those utilities and functions into the rendering
+# pipeline. Library charts do not define any templates and therefore cannot be deployed.
+type: application
+
+# This is the chart version. This version number should be incremented each time you make changes
+# to the chart and its templates, including the app version.
+# Versions are expected to follow Semantic Versioning (https://semver.org/)
+version: 0.3.1
+
+# Application version — the release tag (CI_COMMIT_TAG), used as the default for image.tag in
+# kretto.image. Keep it in sync with the release: a mismatch ships the wrong image by default.
+appVersion: "v0.31.8"
+
+# Artifact Hub metadata (values: integration-delivery; capability level IV — metrics, alerts and
+# dashboards; install/upgrade and CRD upgrade are covered by levels I–II).
+annotations:
+  artifacthub.io/category: integration-delivery
+  artifacthub.io/operator: "true"
+  artifacthub.io/operatorCapabilities: "Deep Insights"
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/changes: |
+    - kind: changed
+      description: Default image tag updated to v0.31.8
+
+dependencies:
+  - name: crds
+    version: "0.0.0"
+    repository: "file://charts/crds"
+    condition: crds.enabled

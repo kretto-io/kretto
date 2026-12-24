@@ -1,0 +1,39 @@
+# Default values for kretto-crds
+
+# Upgrade job configuration
+upgradeJob:
+  enabled: true
+  ttlSecondsAfterFinished: 60
+  image:
+    registry: docker.io
+    repository: bitnami/kubectl
+    # bitnami/kubectl publishes no semver tags; the multi-arch digest is pinned below instead.
+    tag: ""
+    digest: "sha256:9b58231669c7c371ecd976626a61d72ae7e46326f30932e8934a087f5f26fbd8"
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+# Local image pull secrets (fallback when global.imagePullSecrets is not set)
+imagePullSecrets: []
+
+# Service account configuration
+serviceAccount:
+  create: true
+  name: kretto-crds-manager
+
+# RBAC configuration
+rbac:
+  create: true
+
+# Global settings
+global:
+  registry: ""
+  imagePullSecrets: []
+  # Labels to apply to all resources
+  labels: {}

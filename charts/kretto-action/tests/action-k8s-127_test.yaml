@@ -1,0 +1,20 @@
+# kretto-action: sidecars are not supported on Kubernetes < 1.28.
+suite: kretto-action on Kubernetes 1.27
+templates:
+  - templates/action.yaml
+release:
+  name: report
+  namespace: kretto
+capabilities:
+  majorVersion: 1
+  minorVersion: 27
+tests:
+  - it: fails when sidecars are enabled on Kubernetes 1.27
+    set:
+      job.sidecarsEnabled: true
+      job.sidecars:
+        - name: proxy
+          image: registry.example/is/proxy:1.0
+    asserts:
+      - failedTemplate:
+          errorMessage: "job.sidecars: native sidecars require Kubernetes >= 1.28, target is v1.27.0"

@@ -1,0 +1,23 @@
+{{- if .Values.actions.enabled }}
+{{- range $name, $action := .Values.actions.list }}
+{{- $sidecars := dig "spec" "spec" "sidecars" (list) $action -}}
+{{- if and $sidecars (not $.Values.actions.sidecarsEnabled) -}}
+{{- fail (printf "actions.list.%s: sidecars require actions.sidecarsEnabled=true (k8s >= 1.29 or 1.28 with SidecarContainers=true)" $name) -}}
+{{- end -}}
+{{- if and $sidecars (semverCompare "<1.28" $.Capabilities.KubeVersion.Version) -}}
+{{- fail (printf "actions.list.%s: native sidecars require Kubernetes >= 1.28, target is %s" $name $.Capabilities.KubeVersion.Version) -}}
+{{- end -}}
+---
+apiVersion: kretto.io/v1alpha1
+kind: Action
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "kretto.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: action
+    app.kubernetes.io/part-of: kretto
+spec:
+  {{- toYaml $action.spec | nindent 2 }}
+{{- end }}
+{{- end }}
