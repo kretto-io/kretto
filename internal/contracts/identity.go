@@ -6,7 +6,9 @@ const (
 	MethodBearer  = "bearer"
 )
 
-// Identity is who performs the request: the method used and the name behind it
+// Identity is who performs the request: the method used and the name behind it.
+// The name is the signed-in username for a session and the API client name from the Secret key
+// (`bearer-token-<name>`) for a bearer token; an unsuffixed key gives an empty name
 type Identity struct {
 	Method   string `json:"method,omitempty"`
 	Username string `json:"username,omitempty"`

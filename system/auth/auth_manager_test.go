@@ -41,6 +41,14 @@ func setupAuthManagerTest(t *testing.T) (*Manager, *fake.Clientset, context.Cont
 	return am, clientset, ctx, cancel
 }
 
+// bearerAccepted reports whether the token passes validation: the boolean view of
+// ValidateBearer, used where the test checks acceptance only; the name is asserted separately
+func bearerAccepted(am *Manager, token string) bool {
+	_, ok := am.ValidateBearer(token)
+
+	return ok
+}
+
 // TestAuthManager_Init_LoadSecret checks loading auth data at startup
 func TestAuthManager_Init_LoadSecret(t *testing.T) {
 	am, clientset, ctx, cancel := setupAuthManagerTest(t)
@@ -68,9 +76,9 @@ func TestAuthManager_Init_LoadSecret(t *testing.T) {
 
 	// Check the loaded data
 	assert.True(t, am.ValidateCredentials("admin", "password"), "Valid credentials should succeed")
-	assert.True(t, am.ValidateBearer("sk-test-123"), "Valid bearer token should succeed")
+	assert.True(t, bearerAccepted(am, "sk-test-123"), "Valid bearer token should succeed")
 	assert.False(t, am.ValidateCredentials("admin", "wrong"), "Wrong password should fail")
-	assert.False(t, am.ValidateBearer("wrong-token"), "Wrong bearer token should fail")
+	assert.False(t, bearerAccepted(am, "wrong-token"), "Wrong bearer token should fail")
 }
 
 // TestAuthManager_BearerToken_Hashed checks that a bearer token stored in the Secret
@@ -99,8 +107,8 @@ func TestAuthManager_BearerToken_Hashed(t *testing.T) {
 	err = am.Init(ctx, secretName)
 	require.NoError(t, err)
 
-	assert.True(t, am.ValidateBearer("sk-hashed-123"), "the hashed token must pass validation against the raw token")
-	assert.False(t, am.ValidateBearer("other-token"), "an unknown token must be rejected")
+	assert.True(t, bearerAccepted(am, "sk-hashed-123"), "the hashed token must pass validation against the raw token")
+	assert.False(t, bearerAccepted(am, "other-token"), "an unknown token must be rejected")
 }
 
 // TestAuthManager_Init_SecretNotFound checks the error when the secret is missing
@@ -165,7 +173,7 @@ func TestAuthManager_Update_UpdatesConfig(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.True(t, am.ValidateCredentials("admin", "password"), "Valid credentials should succeed")
-	assert.True(t, am.ValidateBearer("sk-test-123"), "Valid bearer token should succeed")
+	assert.True(t, bearerAccepted(am, "sk-test-123"), "Valid bearer token should succeed")
 
 	updatedSecret := &corev1.Secret{
 		ObjectMeta: metav1.ObjectMeta{
@@ -185,11 +193,11 @@ func TestAuthManager_Update_UpdatesConfig(t *testing.T) {
 
 	// Old credentials do not work
 	assert.False(t, am.ValidateCredentials("admin", "password"), "Old password should failed")
-	assert.False(t, am.ValidateBearer("sk-test-123"), "Old bearer token should failed")
+	assert.False(t, bearerAccepted(am, "sk-test-123"), "Old bearer token should failed")
 
 	// New credentials work
 	assert.True(t, am.ValidateCredentials("newadmin", "newpassword"), "New password should succeed")
-	assert.True(t, am.ValidateBearer("sk-test-456"), "New bearer token should succeed")
+	assert.True(t, bearerAccepted(am, "sk-test-456"), "New bearer token should succeed")
 }
 
 // TestAuthManager_Update_InvalidSecret checks rejection of an invalid secret
@@ -263,7 +271,7 @@ func TestAuthManager_ValidateCredentials_OnlyUsernamePassword(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.True(t, am.ValidateCredentials("admin", "password"), "Valid credentials should succeed")
-	assert.False(t, am.ValidateBearer("any-token"), "Bearer token should fail when not configured")
+	assert.False(t, bearerAccepted(am, "any-token"), "Bearer token should fail when not configured")
 }
 
 // TestAuthManager_ValidateBearer_OnlyBearer checks bearer-only mode
@@ -290,8 +298,8 @@ func TestAuthManager_ValidateBearer_OnlyBearer(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.False(t, am.ValidateCredentials("admin", "password"), "Credentials should fail when not configured")
-	assert.True(t, am.ValidateBearer("sk-test-789"), "Configured bearer token should succeed")
-	assert.False(t, am.ValidateBearer("any-token"), "Unknown bearer token should fail")
+	assert.True(t, bearerAccepted(am, "sk-test-789"), "Configured bearer token should succeed")
+	assert.False(t, bearerAccepted(am, "any-token"), "Unknown bearer token should fail")
 }
 
 // TestAuthManager_ValidateCredentials_TimingAttack checks constant-time username comparison
@@ -322,7 +330,9 @@ func TestAuthManager_ValidateCredentials_TimingAttack(t *testing.T) {
 	assert.False(t, am.ValidateCredentials("admin", "wrong"), "Wrong password should fail")
 }
 
-// TestAuthManager_MultipleBearerTokens checks support for multiple tokens
+// TestAuthManager_MultipleBearerTokens checks support for multiple tokens: every key
+// `bearer-token-<name>` is accepted and its suffix names the API client in the identity, so
+// the audit log can tell consumers apart.
 func TestAuthManager_MultipleBearerTokens(t *testing.T) {
 	am, clientset, ctx, cancel := setupAuthManagerTest(t)
 	defer cancel()
@@ -347,10 +357,70 @@ func TestAuthManager_MultipleBearerTokens(t *testing.T) {
 	err = am.Init(ctx, secretName)
 	require.NoError(t, err)
 
-	assert.True(t, am.ValidateBearer("sk-primary-1"), "Primary token should succeed")
-	assert.True(t, am.ValidateBearer("sk-secondary-2"), "Secondary token should succeed")
-	assert.True(t, am.ValidateBearer("sk-legacy-3"), "Legacy token should succeed")
-	assert.False(t, am.ValidateBearer("sk-unknown"), "Unknown token should fail")
+	tests := []struct {
+		token string
+		name  string
+		ok    bool
+	}{
+		{token: "sk-primary-1", name: "primary", ok: true},
+		{token: "sk-secondary-2", name: "secondary", ok: true},
+		{token: "sk-legacy-3", name: "legacy", ok: true},
+		{token: "sk-unknown"},
+	}
+
+	for _, tt := range tests {
+		name, ok := am.ValidateBearer(tt.token)
+		assert.Equal(t, tt.ok, ok, "token %q acceptance", tt.token)
+		assert.Equal(t, tt.name, name, "token %q name", tt.token)
+	}
+}
+
+// TestAuthManager_BearerTokenNames checks that the Secret key suffix names the API client:
+// `bearer-token-mcp` resolves to "mcp", the bare `bearer-token` gives an empty name, and the
+// name is carried by both storage forms (raw token and its SHA-256 hash). The access log
+// (auth_name) and /auth/status rely on it to tell the MCP server apart from other systems.
+//
+// Route: Secret{bearer-token, bearer-token-mcp, bearer-token-ci=sha256} -> Init -> ValidateBearer -> name + ok
+func TestAuthManager_BearerTokenNames(t *testing.T) {
+	am, clientset, ctx, cancel := setupAuthManagerTest(t)
+	defer cancel()
+
+	secretName := "auth-secret"
+	secret := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:            secretName,
+			Namespace:       conf.Config.Kubernetes.Namespace,
+			ResourceVersion: "1",
+		},
+		Data: map[string][]byte{
+			"bearer-token":     []byte("sk-bare"),
+			"bearer-token-mcp": []byte("sk-mcp"),
+			"bearer-token-ci":  []byte(testutil.HashBearerToken("sk-ci")),
+		},
+	}
+
+	_, err := clientset.CoreV1().Secrets(conf.Config.Kubernetes.Namespace).Create(ctx, secret, metav1.CreateOptions{})
+	require.NoError(t, err)
+
+	err = am.Init(ctx, secretName)
+	require.NoError(t, err)
+
+	tests := []struct {
+		token string
+		name  string
+		ok    bool
+	}{
+		{token: "sk-bare", ok: true},
+		{token: "sk-mcp", name: "mcp", ok: true},
+		{token: "sk-ci", name: "ci", ok: true},
+		{token: "sk-unknown"},
+	}
+
+	for _, tt := range tests {
+		name, ok := am.ValidateBearer(tt.token)
+		assert.Equal(t, tt.ok, ok, "token %q acceptance", tt.token)
+		assert.Equal(t, tt.name, name, "token %q name", tt.token)
+	}
 }
 
 // TestAuthManager_SecretSubscriberInterface checks the SecretSubscriber implementation
@@ -398,12 +468,12 @@ func TestAuthManager_SecretSubscriberInterface(t *testing.T) {
 	}
 
 	am.OnSecretChanged(ctx, updatedSecret)
-	assert.True(t, am.ValidateBearer("sk-updated"), "Token should be updated after OnSecretChanged")
-	assert.False(t, am.ValidateBearer("sk-test"), "Old token should be failed after OnSecretChanged")
+	assert.True(t, bearerAccepted(am, "sk-updated"), "Token should be updated after OnSecretChanged")
+	assert.False(t, bearerAccepted(am, "sk-test"), "Old token should be failed after OnSecretChanged")
 
 	// OnSecretDeleted — clears the credentials
 	am.OnSecretDeleted(ctx, secretName)
-	assert.False(t, am.ValidateBearer("sk-updated"), "Token should failed after OnSecretDeleted")
+	assert.False(t, bearerAccepted(am, "sk-updated"), "Token should failed after OnSecretDeleted")
 }
 
 // TestAuthManager_ConcurrentAccess checks credential access thread safety.
@@ -454,7 +524,7 @@ func TestAuthManager_ConcurrentAccess(t *testing.T) {
 				return
 			}
 
-			if am.ValidateBearer("sk-test-123") {
+			if _, ok := am.ValidateBearer("sk-test-123"); ok {
 				succeeded.Add(1)
 			}
 		}(i)
@@ -510,7 +580,7 @@ func TestAuthManager_NotInitialized_ValidationsReturnFalse(t *testing.T) {
 	defer cancel()
 
 	assert.False(t, am.ValidateCredentials("admin", "password"))
-	assert.False(t, am.ValidateBearer("any-token"))
+	assert.False(t, bearerAccepted(am, "any-token"))
 }
 
 // TestAuthManager_Update_BeforeInit_ReturnsError checks that Update before Init
@@ -563,5 +633,5 @@ func TestAuthManager_FailSafe_InvalidUpdateKeepsLastGood(t *testing.T) {
 	require.Error(t, err)
 
 	assert.True(t, am.ValidateCredentials("admin", "password"), "credentials must survive invalid update")
-	assert.True(t, am.ValidateBearer("sk-test-123"), "bearer token must survive invalid update")
+	assert.True(t, bearerAccepted(am, "sk-test-123"), "bearer token must survive invalid update")
 }

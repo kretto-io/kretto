@@ -11,6 +11,7 @@ import (
 
 	"github.com/gorilla/mux"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"go.opentelemetry.io/otel/trace"
@@ -24,9 +25,20 @@ type responceWriterWrapper struct {
 	statusCode int
 }
 
+// callerIdentity is the caller of one request as the access log line prints it
+type callerIdentity struct {
+	method string
+	name   string
+}
+
 type contextKey struct{}
 
-var principalCtxKey = &contextKey{}
+var (
+	// callerCtxKey carries the per-request identity holder
+	callerCtxKey = &contextKey{}
+
+	principalCtxKey = &contextKey{}
+)
 
 // identityFromContext reads the identity placed by authMiddleware
 func identityFromContext(ctx context.Context) (contracts.Identity, bool) {
@@ -94,7 +106,10 @@ func (s *WebServer) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// With auth off, skip it and treat everyone as the frontend
 		if !conf.Config.WebServer.AuthConfigured() || s.authManager == nil {
-			ctx := context.WithValue(r.Context(), principalCtxKey, contracts.Identity{Method: contracts.MethodSession})
+			identity := contracts.Identity{Method: contracts.MethodSession}
+			s.applyIdentity(r.Context(), identity)
+
+			ctx := context.WithValue(r.Context(), principalCtxKey, identity)
 			next.ServeHTTP(w, r.WithContext(ctx))
 
 			return
@@ -118,6 +133,8 @@ func (s *WebServer) authMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
+		s.applyIdentity(r.Context(), identity)
+
 		ctx := context.WithValue(r.Context(), principalCtxKey, identity)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
@@ -137,6 +154,9 @@ func (s *WebServer) loggingMiddleware(next http.Handler) http.Handler {
 			statusCode:     http.StatusOK,
 		}
 
+		caller := &callerIdentity{}
+		r = r.WithContext(context.WithValue(r.Context(), callerCtxKey, caller))
+
 		next.ServeHTTP(rww, r)
 
 		duration := time.Since(start)
@@ -146,6 +166,10 @@ func (s *WebServer) loggingMiddleware(next http.Handler) http.Handler {
 			"path", r.URL.Path,
 			"status", rww.statusCode,
 			"duration_ms", fmt.Sprintf("%.3f", float64(duration.Nanoseconds())/float64(time.Millisecond)),
+		}
+
+		if caller.method != "" {
+			logFields = append(logFields, "auth_method", caller.method, "auth_name", caller.name)
 		}
 
 		switch {
@@ -249,8 +273,13 @@ func (s *WebServer) authenticate(r *http.Request) (contracts.Identity, bool) {
 
 	// 2. Bearer token (an external system)
 	if h := r.Header.Get("Authorization"); strings.HasPrefix(h, "Bearer ") {
-		if s.extension().AllowStaticAuth(r) && s.authManager.ValidateBearer(strings.TrimPrefix(h, "Bearer ")) {
-			return contracts.Identity{Method: contracts.MethodBearer}, true
+		if s.extension().AllowStaticAuth(r) {
+			if name, ok := s.authManager.ValidateBearer(strings.TrimPrefix(h, "Bearer ")); ok {
+				return contracts.Identity{
+					Method:   contracts.MethodBearer,
+					Username: name,
+				}, true
+			}
 		}
 	}
 
@@ -329,4 +358,16 @@ func (s *WebServer) redisRequestBudget(next http.HandlerFunc) http.HandlerFunc {
 
 		next(w, r.WithContext(ctx))
 	}
+}
+
+// applyIdentity reports the caller to the access log and the request span
+func (s *WebServer) applyIdentity(ctx context.Context, identity contracts.Identity) {
+	if caller, ok := ctx.Value(callerCtxKey).(*callerIdentity); ok {
+		caller.method = identity.Method
+		caller.name = identity.Username
+	}
+
+	s.httpTracing.SetSpanAttributes(s.httpTracing.GetSpanFromContext(ctx),
+		attribute.String("auth.method", identity.Method),
+		attribute.String("auth.name", identity.Username))
 }

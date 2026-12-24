@@ -458,3 +458,32 @@ func TestWebServer_AuthStatus_SessionIdentity(t *testing.T) {
 	assert.Equal(t, contracts.MethodSession, status.Method)
 	assert.Equal(t, "admin", status.Username)
 }
+
+// TestWebServer_AuthStatus_BearerIdentity checks that the status of a bearer caller carries the
+// API client name from the Secret key: the access log and the sign-in diagnostics rely on it.
+//
+// Route: GET /auth/status with Authorization: Bearer (key bearer-token-mcp) => method=bearer, username=mcp
+func TestWebServer_AuthStatus_BearerIdentity(t *testing.T) {
+	secret := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: "auth-secret"},
+		Data:       map[string][]byte{"bearer-token-mcp": []byte("sk-mcp-1")},
+	}
+
+	_, ts, cancel := setupWebServerTest(t, secret)
+	defer cancel()
+
+	req, _ := http.NewRequest(http.MethodGet, ts.URL+"/api/v1/auth/status", nil)
+	req.Header.Set("Authorization", "Bearer sk-mcp-1")
+
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+
+	var status contracts.AuthStatusResponse
+	require.NoError(t, json.NewDecoder(resp.Body).Decode(&status))
+
+	assert.True(t, status.Enabled)
+	assert.True(t, status.Authenticated)
+	assert.Equal(t, contracts.MethodBearer, status.Method)
+	assert.Equal(t, "mcp", status.Username)
+}

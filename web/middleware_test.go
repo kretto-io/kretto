@@ -9,11 +9,15 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	conf "github.com/kretto-io/kretto/config"
 	"github.com/kretto-io/kretto/internal/contracts"
+	"github.com/kretto-io/kretto/log"
 )
 
 // TestWebServer_LimitRequestBody checks rejection of a request exceeding the body size limit
@@ -34,14 +38,18 @@ func TestWebServer_LimitRequestBody(t *testing.T) {
 }
 
 // TestAuthenticate_ReturnsIdentity checks that authenticate returns the full identity,
-// not just the "method": a session gives the username, Bearer — the method without a name,
-// an unknown client — a rejection. uiOnlyMiddleware and the future RBAC rely on this.
+// not just the "method": a session gives the username, a bearer token gives the API client name
+// from the Secret key (`bearer-token-<name>`; an unsuffixed key gives an empty name), an unknown
+// client — a rejection. The access log and /auth/status rely on this.
 //
 // Route: authenticate(session|bearer|unknown) -> Identity{Method, Username} + ok
 func TestAuthenticate_ReturnsIdentity(t *testing.T) {
 	secret := &corev1.Secret{
 		ObjectMeta: metav1.ObjectMeta{Name: "auth-secret"},
-		Data:       map[string][]byte{"bearer-token": []byte("sk-api-123")},
+		Data: map[string][]byte{
+			"bearer-token":     []byte("sk-api-123"),
+			"bearer-token-mcp": []byte("sk-mcp-123"),
+		},
 	}
 
 	ws, _, cancel := setupWebServerTest(t, secret)
@@ -59,6 +67,9 @@ func TestAuthenticate_ReturnsIdentity(t *testing.T) {
 	bearerReq := httptest.NewRequest(http.MethodGet, "/", nil)
 	bearerReq.Header.Set("Authorization", "Bearer sk-api-123")
 
+	bearerNamedReq := httptest.NewRequest(http.MethodGet, "/", nil)
+	bearerNamedReq.Header.Set("Authorization", "Bearer sk-mcp-123")
+
 	unknownSessionReq := httptest.NewRequest(http.MethodGet, "/", nil)
 	unknownSessionReq.AddCookie(&http.Cookie{Name: conf.Config.WebServer.SessionCookieName, Value: "unknown"})
 
@@ -73,7 +84,8 @@ func TestAuthenticate_ReturnsIdentity(t *testing.T) {
 		wantUser   string
 	}{
 		{name: "session carries username", req: sessionReq, wantOK: true, wantMethod: contracts.MethodSession, wantUser: "admin"},
-		{name: "bearer carries method only", req: bearerReq, wantOK: true, wantMethod: contracts.MethodBearer},
+		{name: "unsuffixed bearer token carries no name", req: bearerReq, wantOK: true, wantMethod: contracts.MethodBearer},
+		{name: "bearer token carries its client name", req: bearerNamedReq, wantOK: true, wantMethod: contracts.MethodBearer, wantUser: "mcp"},
 		{name: "unknown session token", req: unknownSessionReq, wantOK: false},
 		{name: "bad bearer token", req: badBearerReq, wantOK: false},
 	}
@@ -93,6 +105,52 @@ func TestAuthenticate_ReturnsIdentity(t *testing.T) {
 			assert.Equal(t, tt.wantUser, identity.Username)
 		})
 	}
+}
+
+// TestWebServer_LogCarriesAuthIdentity checks that the access log line names the caller:
+// auth_method/auth_name come from the authenticated identity, so an audit can tell the MCP
+// server apart from another external system; a rejected request carries no identity fields.
+//
+// Route: GET /api/v1/actions (bearer sk-mcp-1) -> access log has auth_method=bearer, auth_name=mcp
+func TestWebServer_LogCarriesAuthIdentity(t *testing.T) {
+	secret := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: "auth-secret"},
+		Data:       map[string][]byte{"bearer-token-mcp": []byte("sk-mcp-1")},
+	}
+
+	ws, ts, cancel := setupWebServerTestWith(t, secret, func() {
+		conf.Config.WebServer.RequestLogging = true
+	})
+	defer cancel()
+
+	core, logs := observer.New(zapcore.DebugLevel)
+	ws.logger = &log.LoggerWrapper{SugaredLogger: zap.New(core).Sugar()}
+
+	req, _ := http.NewRequest(http.MethodGet, ts.URL+"/api/v1/actions", nil)
+	req.Header.Set("Authorization", "Bearer sk-mcp-1")
+
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	entries := logs.FilterMessage("HTTP request completed").All()
+	require.Len(t, entries, 1)
+
+	fields := entries[0].ContextMap()
+	assert.Equal(t, contracts.MethodBearer, fields["auth_method"])
+	assert.Equal(t, "mcp", fields["auth_name"])
+
+	// an unauthenticated request is rejected and has no identity to log
+	req, _ = http.NewRequest(http.MethodGet, ts.URL+"/api/v1/actions", nil)
+	resp, err = http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	resp.Body.Close()
+	assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+
+	entries = logs.FilterMessage("HTTP request completed with client error").All()
+	require.Len(t, entries, 1)
+	assert.NotContains(t, entries[0].ContextMap(), "auth_method")
 }
 
 // TestUIOOnlyMiddleware_DecidesByIdentity checks that access to UI endpoints is decided

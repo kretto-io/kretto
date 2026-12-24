@@ -24,8 +24,6 @@ import (
 	"github.com/kretto-io/kretto/system/session"
 )
 
-// 1. Make a table for the statuses
-//
 //go:embed static/dist
 var staticFiles embed.FS
 
