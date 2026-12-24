@@ -75,6 +75,11 @@ checksum:
 changelog:
   use: github
   sort: asc
+  # Short commit hash in entries (0 = the full 40-char hash).
+  abbrev: 7
+  # @username comes from the GitHub API; the git fallback (no previous tag) has no usernames, so
+  # there we take the local part of a GitHub noreply email.
+  format: '{{ .SHA }}: {{ .Message }} ({{ with .AuthorUsername }}@{{ . }}{{ else }}{{ if contains .AuthorEmail "users.noreply.github.com" }}@{{ index (split .AuthorEmail "@") 0 }}{{ else }}{{ .AuthorName }}{{ end }}{{ end }})'
   filters:
     exclude:
       - "^docs:"
