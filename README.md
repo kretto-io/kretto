@@ -233,6 +233,6 @@ Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE). Copyright 2026 Konstantin Samutichev.
+Apache License 2.0 — see [LICENSE](LICENSE). Copyright 2026 Konstantin S.
 
 The name and the logo are covered by the [trademark policy](TRADEMARK).

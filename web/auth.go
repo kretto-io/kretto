@@ -166,12 +166,14 @@ func (s *WebServer) authStatusHandler(w http.ResponseWriter, r *http.Request) {
 
 	// 2. Bearer token (API keys)
 	if authHeader := r.Header.Get("Authorization"); strings.HasPrefix(authHeader, "Bearer ") {
-		token := strings.TrimPrefix(authHeader, "Bearer ")
-		if s.extension().AllowStaticAuth(r) && s.authManager.ValidateBearer(token) {
-			resp.Method = contracts.MethodBearer
-			s.respondWithJson(w, http.StatusOK, resp)
+		if s.extension().AllowStaticAuth(r) {
+			if name, ok := s.authManager.ValidateBearer(strings.TrimPrefix(authHeader, "Bearer ")); ok {
+				resp.Method = contracts.MethodBearer
+				resp.Username = name
+				s.respondWithJson(w, http.StatusOK, resp)
 
-			return
+				return
+			}
 		}
 	}
 

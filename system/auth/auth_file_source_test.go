@@ -55,8 +55,12 @@ func TestAuthManager_InitFile_LoadsCredentials(t *testing.T) {
 	require.NoError(t, am.InitFile(ctx, dir, time.Minute))
 
 	assert.True(t, am.ValidateCredentials("admin", "password"))
-	assert.True(t, am.ValidateBearer("sk-file-token"))
-	assert.False(t, am.ValidateBearer("sk-other"))
+
+	_, ok := am.ValidateBearer("sk-file-token")
+	assert.True(t, ok)
+
+	_, ok = am.ValidateBearer("sk-other")
+	assert.False(t, ok)
 }
 
 // TestAuthManager_InitFile_AfterInitSecret_ReturnsError checks the mutually exclusive
@@ -102,7 +106,10 @@ func TestAuthManager_RunWatcher_ReloadsRotatedToken(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "bearer-token"), []byte("sk-rotated"), 0o600))
 
 	require.Eventually(t, func() bool {
-		return am.ValidateBearer("sk-rotated") && !am.ValidateBearer("sk-file-token")
+		_, rotated := am.ValidateBearer("sk-rotated")
+		_, previous := am.ValidateBearer("sk-file-token")
+
+		return rotated && !previous
 	}, 2*time.Second, 10*time.Millisecond)
 }
 

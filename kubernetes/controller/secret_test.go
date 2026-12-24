@@ -107,6 +107,14 @@ func testPasswordHash(t *testing.T, password string) []byte {
 	return hash
 }
 
+// bearerAccepted reports whether the token passes validation: the boolean view of ValidateBearer
+// for assertions that check acceptance only; the client name is asserted in system/auth and web tests.
+func bearerAccepted(am *auth.Manager, token string) bool {
+	_, ok := am.ValidateBearer(token)
+
+	return ok
+}
+
 // TestSecretController_SecretModifyEvent checks that when a secret changes
 // the controller notifies the subscriber
 func TestSecretController_SecretModifyEvent(t *testing.T) {
@@ -472,7 +480,7 @@ func TestSecretController_AuthManagerAsSubscriber(t *testing.T) {
 
 	// Check the load
 	assert.Eventually(t, func() bool {
-		return authManager.ValidateCredentials("admin", "password") && authManager.ValidateBearer("sk-test-123")
+		return authManager.ValidateCredentials("admin", "password") && bearerAccepted(authManager, "sk-test-123")
 	}, 5*time.Second, 200*time.Millisecond, "AuthManager should load credential from secret")
 
 	// Save the old credentials
@@ -491,12 +499,12 @@ func TestSecretController_AuthManagerAsSubscriber(t *testing.T) {
 
 	// Check that the old credentials no longer work
 	assert.Eventually(t, func() bool {
-		return !authManager.ValidateCredentials("admin", "password") && !authManager.ValidateBearer("sk-test-123")
+		return !authManager.ValidateCredentials("admin", "password") && !bearerAccepted(authManager, "sk-test-123")
 	}, 5*time.Second, 200*time.Millisecond, "Old credentials should be invalidated")
 
 	// Check that the new credentials work
 	assert.Eventually(t, func() bool {
-		return authManager.ValidateCredentials("newadmin", "newpassword") && authManager.ValidateBearer("sk-test-456")
+		return authManager.ValidateCredentials("newadmin", "newpassword") && bearerAccepted(authManager, "sk-test-456")
 	}, 5*time.Second, 200*time.Millisecond, "AuthManager should load updated credentials")
 }
 
@@ -590,6 +598,6 @@ func TestSecretController_MultipleRealSubscribers(t *testing.T) {
 
 	// Check auth
 	assert.Eventually(t, func() bool {
-		return authManager.ValidateCredentials("admin", "password") && authManager.ValidateBearer("sk-test-123")
+		return authManager.ValidateCredentials("admin", "password") && bearerAccepted(authManager, "sk-test-123")
 	}, 5*time.Second, 200*time.Millisecond, "AuthManager should load auth secret")
 }

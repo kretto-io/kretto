@@ -6,6 +6,8 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"fmt"
+	"sort"
+	"strings"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -17,7 +19,12 @@ import (
 	"github.com/kretto-io/kretto/system/secrets"
 )
 
-const authComponentName = "auth_manager"
+const (
+	authComponentName = "auth_manager"
+
+	// bearerTokenKey is the Secret data key of an API token: `bearer-token` or `bearer-token-<name>`
+	bearerTokenKey = "bearer-token"
+)
 
 // Manager manages the API credentials
 type Manager struct {
@@ -38,9 +45,11 @@ type Config struct {
 	Username     string
 	PasswordHash string
 
-	// BearerTokens is the set of API keys. A value is either the raw token or its SHA-256
-	// hash (hex, 64 characters); both forms are supported
-	BearerTokens map[string]struct{}
+	// BearerTokens maps a stored API key to the client name taken from the Secret key:
+	// `bearer-token-<name>` gives <name>, the bare `bearer-token` gives an empty name.
+	// A key is either the raw token or its SHA-256 hash (hex, 64 characters); both forms
+	// are supported
+	BearerTokens map[string]string
 }
 
 // NewAuthManager creates the authorization manager
@@ -113,7 +122,7 @@ func (am *Manager) Update(secret *corev1.Secret) error {
 
 func parseSecret(secret *corev1.Secret) (*Config, error) {
 	config := &Config{
-		BearerTokens: make(map[string]struct{}),
+		BearerTokens: make(map[string]string),
 	}
 
 	// The login and password used to sign in to the UI
@@ -128,13 +137,22 @@ func parseSecret(secret *corev1.Secret) (*Config, error) {
 	}
 
 	// Bearer Tokens
-	for key, value := range secret.Data {
-		if len(value) == 0 {
+	keys := make([]string, 0, len(secret.Data))
+	for key := range secret.Data {
+		keys = append(keys, key)
+	}
+
+	sort.Strings(keys)
+
+	for _, key := range keys {
+		value := secret.Data[key]
+		if len(value) == 0 || !strings.HasPrefix(key, bearerTokenKey) {
 			continue
 		}
 
-		if key == "bearer-token" || (len(key) > 12 && key[:12] == "bearer-token") {
-			config.BearerTokens[string(value)] = struct{}{}
+		token := string(value)
+		if _, exists := config.BearerTokens[token]; !exists {
+			config.BearerTokens[token] = bearerTokenName(key)
 		}
 	}
 
@@ -164,23 +182,23 @@ func (am *Manager) ValidateCredentials(username, password string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(config.PasswordHash), []byte(password)) == nil
 }
 
-// ValidateBearer checks a bearer token. Two storage forms are supported: the raw token
-// and its SHA-256 hash
-func (am *Manager) ValidateBearer(token string) bool {
+// ValidateBearer checks a bearer token and returns the API client name from the Secret key.
+// Two storage forms are supported: the raw token and its SHA-256 hash
+func (am *Manager) ValidateBearer(token string) (string, bool) {
 	config, ok := am.getConfig()
 	if !ok || len(config.BearerTokens) == 0 {
-		return false
+		return "", false
 	}
 
 	// Form 1: the token is stored in clear
-	if _, ok := config.BearerTokens[token]; ok {
-		return true
+	if name, found := config.BearerTokens[token]; found {
+		return name, true
 	}
 
 	// Form 2: the token is stored as a SHA-256 hash
-	_, ok = config.BearerTokens[hashBearerToken(token)]
+	name, found := config.BearerTokens[hashBearerToken(token)]
 
-	return ok
+	return name, found
 }
 
 // InterestedIn reports whether the manager watches this Secret
@@ -228,4 +246,9 @@ func hashBearerToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 
 	return hex.EncodeToString(sum[:])
+}
+
+// bearerTokenName returns the API client name encoded in the token key: `bearer-token-mcp`
+func bearerTokenName(key string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(key, bearerTokenKey), "-")
 }
