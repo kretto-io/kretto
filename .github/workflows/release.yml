@@ -100,6 +100,8 @@ jobs:
         with:
           image: ghcr.io/kretto-io/kretto@${{ steps.image.outputs.digest }}
           output-file: kretto-image.spdx.json
+      - name: Attest SBOM for the image
+        run: cosign attest --yes --type spdxjson --predicate kretto-image.spdx.json "ghcr.io/kretto-io/kretto@${{ steps.image.outputs.digest }}"
       - name: Attach SBOM to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

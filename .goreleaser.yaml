@@ -97,6 +97,23 @@ changelog:
       order: 999
 
 release:
+  # The image and charts are not Release assets; point the reader to the registries.
+  header: |
+    ## Container image
+
+    `ghcr.io/kretto-io/kretto:{{ .Tag }}` — linux/amd64, linux/arm64, signed with cosign (keyless).
+
+    ## Helm charts
+
+    `oci://ghcr.io/kretto-io/charts/kretto` and `oci://ghcr.io/kretto-io/charts/kretto-action`
+  footer: |
+    Verify the image:
+
+    ```sh
+    cosign verify ghcr.io/kretto-io/kretto:{{ .Tag }} \
+      --certificate-identity-regexp='https://github.com/kretto-io/kretto/.github/workflows/release.yml@refs/tags/{{ .Tag }}' \
+      --certificate-oidc-issuer='https://token.actions.githubusercontent.com'
+    ```
   github:
     owner: kretto-io
     name: kretto
