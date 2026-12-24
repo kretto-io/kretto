@@ -9,9 +9,9 @@
 ## Checklist
 
 - [ ] Tests cover the change (a regression test for a bug fix)
-- [ ] `gofmt -l .` and `go vet ./...` are clean
-- [ ] `go test ./... -count=1` passes
-- [ ] `make openapi-check` passes (when the HTTP API changed)
-- [ ] `make chart-check` and `make chart-unittest` pass (when the charts or CRDs changed)
-- [ ] `make generate-all` and `make chart-crds` were run (when the Go API types changed)
 - [ ] Commits are signed off (`git commit -s`) — see `CONTRIBUTING.md`
+- [ ] `make generate-all` and `make chart-crds` were run (when the Go API types changed)
+
+CI covers the rest: `gofmt`, `go vet ./...`, `go test ./... -race -count=1`, `make openapi-check`, and —
+when `charts/**` changes — `make chart-check` and `make chart-unittest`. No need to duplicate those
+locally; a full local Go run first needs the built UI (`make build-ui`).
