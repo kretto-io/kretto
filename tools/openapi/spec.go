@@ -417,7 +417,9 @@ func operations() []Operation {
 				responseInternal,
 			},
 		},
-		// Actions: the list is shared with external systems, the details stay frontend only
+		// Actions: the list is shared with external systems; every item carries the summary view by
+		// default and the domain spec only on an explicit view=full request, the details stay
+		// frontend only
 		{
 			Method:      "GET",
 			Path:        "/api/v1/actions",
@@ -425,15 +427,21 @@ func operations() []Operation {
 			Tag:         tagActions,
 			Audience:    audienceExternal,
 			Summary:     "List Actions",
-			Description: "Returns a page of the Actions visible in the namespace.",
+			Description: "Returns a page of the Actions visible in the namespace. Every item carries the summary view: the fields needed to choose an action and build a task payload (name, enabled, manual_run, limit, schedule, payload_fields). `view=full` adds the Action domain spec to every item: it contains the container, the environment, the volumes and the delivery configuration, so it is meant for the web console",
 			Parameters: []Parameter{
+				queryParam("name", "Exact Action name filter", false, map[string]any{"type": "string"}),
 				queryParam("enabled", "Filter by the enabled flag", false, map[string]any{"type": "boolean"}),
+				queryParam("view", "List view: summary (default) or full; full adds the Action domain spec to every item", false, map[string]any{
+					"type":    "string",
+					"enum":    []string{contracts.ActionViewSummary, contracts.ActionViewFull},
+					"default": contracts.ActionViewSummary,
+				}),
 				pageParam,
 				pageSizeParam,
 			},
 			Responses: []Response{
-				okResponse(contracts.ActionPage{}, "A page of Actions"),
-				errorResponse("400", "Invalid `enabled`, `page` or `page_size`"),
+				okResponse(contracts.ActionSummaryPage{}, "A page of Actions"),
+				errorResponse("400", "Invalid `name`, `enabled`, `view`, `page` or `page_size`"),
 				responseUnauthorized,
 				responseInternal,
 			},

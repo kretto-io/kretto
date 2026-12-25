@@ -8,9 +8,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	corev1 "k8s.io/api/core/v1"
 	k8s_errors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
+	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
 	"github.com/kretto-io/kretto/internal/contracts"
 	"github.com/kretto-io/kretto/internal/testutil"
 )
@@ -150,7 +152,7 @@ func TestWebServer_Actions(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Contains(t, w.Header().Get("Content-Type"), "application/json")
 
-	var result contracts.ActionPage
+	var result contracts.ActionSummaryPage
 	err := json.NewDecoder(w.Body).Decode(&result)
 	assert.NoError(t, err)
 }
@@ -391,7 +393,7 @@ func TestWebServer_Actions_Filter(t *testing.T) {
 	enabled := true
 	assert.Equal(t, contracts.ActionListFilter{Enabled: &enabled, Page: 1, PageSize: 20}, provider.ActionsFilter)
 
-	var result contracts.ActionPage
+	var result contracts.ActionSummaryPage
 	require.NoError(t, json.NewDecoder(w.Body).Decode(&result))
 	require.Len(t, result.Items, 1)
 	assert.Equal(t, "enabled-action", result.Items[0].Name)
@@ -439,6 +441,120 @@ func TestWebServer_Actions_PaginationInvalid(t *testing.T) {
 			assert.Equal(t, http.StatusBadRequest, w.Code)
 		})
 	}
+}
+
+// TestWebServer_Actions_View checks the list view selector: without the view parameter the list
+// carries the summary fields and no domain spec; view=full adds the domain spec to every item; an
+// unknown view is rejected with 400 before the provider is called.
+func TestWebServer_Actions_View(t *testing.T) {
+	action := contracts.ActionResponse{
+		Name: "report",
+		Spec: actionv1.ActionSpec{
+			Params: &actionv1.ParamsConfig{
+				Enabled:   true,
+				ManualRun: true,
+				Limit:     5,
+				ExtractFields: []actionv1.ExtractConfig{
+					{Name: "ORDER_ID", FieldPaths: []string{"order.id", "id"}, Targets: []string{"env"}},
+					{Name: "REGION", FieldPaths: []string{"order.id", "region"}, Targets: []string{"labels"}},
+				},
+			},
+			Cron: &actionv1.CronConfig{Schedule: "0 * * * *"},
+			Spec: &actionv1.SpecConfig{
+				Container: &actionv1.Container{
+					Image:   "registry.example/report:1.0",
+					Command: []string{"/report"},
+					Env:     []corev1.EnvVar{{Name: "DB_PASSWORD", Value: "plain-text"}},
+				},
+			},
+		},
+	}
+
+	cases := []struct {
+		name     string
+		path     string
+		wantCode int
+	}{
+		{name: "default view is the summary", path: "/api/v1/actions", wantCode: http.StatusOK},
+		{name: "explicit summary view", path: "/api/v1/actions?view=summary", wantCode: http.StatusOK},
+		{name: "full view", path: "/api/v1/actions?view=full", wantCode: http.StatusOK},
+		{name: "unknown view is rejected", path: "/api/v1/actions?view=raw", wantCode: http.StatusBadRequest},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ws, router, cancel := setupWebServerOnlyRoutes(t)
+			defer cancel()
+
+			provider := ws.actionProvider.(*testutil.TestActionProvider)
+			provider.ActionsResult = contracts.ActionPage{
+				Items:    []contracts.ActionResponse{action},
+				Total:    1,
+				Page:     1,
+				PageSize: 20,
+			}
+
+			req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+
+			require.Equal(t, tc.wantCode, w.Code)
+			if tc.wantCode != http.StatusOK {
+				return
+			}
+
+			var page contracts.ActionSummaryPage
+			require.NoError(t, json.NewDecoder(w.Body).Decode(&page))
+			require.Len(t, page.Items, 1)
+
+			item := page.Items[0]
+			assert.Equal(t, "report", item.Name)
+			assert.True(t, item.Enabled)
+			assert.True(t, item.ManualRun)
+			assert.Equal(t, int32(5), item.Limit)
+			assert.Equal(t, "0 * * * *", item.Schedule)
+			assert.Equal(t, []string{"order.id", "id", "region"}, item.PayloadFields)
+
+			if tc.path == "/api/v1/actions?view=full" {
+				require.NotNil(t, item.Spec, "the full view must carry the domain spec")
+				require.NotNil(t, item.Spec.Spec)
+				require.NotNil(t, item.Spec.Spec.Container)
+				assert.Equal(t, "registry.example/report:1.0", item.Spec.Spec.Container.Image)
+			} else {
+				assert.Nil(t, item.Spec, "the summary view must not carry the domain spec")
+				for _, forbidden := range []string{"DB_PASSWORD", "plain-text", "/report", "registry.example"} {
+					assert.NotContains(t, w.Body.String(), forbidden, "the summary view leaked an internal field")
+				}
+			}
+		})
+	}
+}
+
+// TestWebServer_Actions_NameFilter checks the exact name filter: it reaches the provider and the
+// response carries the requested Action (the MCP kretto_get_action looks an Action up this way).
+func TestWebServer_Actions_NameFilter(t *testing.T) {
+	ws, router, cancel := setupWebServerOnlyRoutes(t)
+	defer cancel()
+
+	provider := ws.actionProvider.(*testutil.TestActionProvider)
+	provider.ActionsResult = contracts.ActionPage{
+		Items:    []contracts.ActionResponse{{Name: "report"}},
+		Total:    1,
+		Page:     1,
+		PageSize: 20,
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/actions?name=report", nil)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, contracts.ActionListFilter{Name: "report", Page: 1, PageSize: 20}, provider.ActionsFilter)
+
+	var page contracts.ActionSummaryPage
+	require.NoError(t, json.NewDecoder(w.Body).Decode(&page))
+	require.Len(t, page.Items, 1)
+	assert.Equal(t, "report", page.Items[0].Name)
 }
 
 // TestWebServer_ActionExecutionByID checks that GET /api/v1/action-executions/{id}
