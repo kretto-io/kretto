@@ -416,7 +416,7 @@ func getJobNameFromPod(pod *corev1.Pod) string {
 }
 
 func isPodFromCronJob(pod *corev1.Pod) bool {
-	if parent, ok := pod.Annotations["github.com/kretto-io/kretto/parent"]; ok {
+	if parent, ok := pod.Annotations[kube.ParentAnnotation]; ok {
 		if parent == "cronJob" {
 			return true
 		}

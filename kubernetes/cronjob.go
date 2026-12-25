@@ -60,7 +60,7 @@ func PrepareCronJob(ctx context.Context, action string, metadata actionv1.Action
 	labels["trigger-by"] = contracts.TriggerSchedule
 
 	annotations := make(map[string]string)
-	annotations["github.com/kretto-io/kretto/parent"] = "cronJob"
+	annotations[ParentAnnotation] = "cronJob"
 
 	var ownerReferences []metav1.OwnerReference
 	if ownerReference.UID != "" {
