@@ -88,13 +88,19 @@ func (d *ActionCustomerDefaulter) Default(ctx context.Context, obj *actionv1.Act
 }
 
 // ValidateCreate validates an object creation
-func (v *ActionValidator) ValidateCreate(ct context.Context, obj *actionv1.Action) (admission.Warnings, error) {
-	return nil, actionrules.Validate(obj, actionValidationOptions())
+func (v *ActionValidator) ValidateCreate(ctx context.Context, obj *actionv1.Action) (admission.Warnings, error) {
+	warnings := admission.Warnings(actionrules.SecretLiteralWarnings(obj))
+	v.logSecretLiteralWarnings(ctx, obj, warnings)
+
+	return warnings, actionrules.Validate(obj, actionValidationOptions())
 }
 
 // ValidateUpdate validates an object update
 func (v *ActionValidator) ValidateUpdate(ctx context.Context, oldObj, newObj *actionv1.Action) (admission.Warnings, error) {
-	return nil, actionrules.Validate(newObj, actionValidationOptions())
+	warnings := admission.Warnings(actionrules.SecretLiteralWarnings(newObj))
+	v.logSecretLiteralWarnings(ctx, newObj, warnings)
+
+	return warnings, actionrules.Validate(newObj, actionValidationOptions())
 }
 
 // ValidateDelete validates an object deletion
@@ -195,6 +201,15 @@ func (v *ActionValidator) dependentWarning(ctx context.Context, action *actionv1
 	}
 
 	return warnings
+}
+
+// logSecretLiteralWarnings writes the advisory lint to the log
+func (v *ActionValidator) logSecretLiteralWarnings(ctx context.Context, action *actionv1.Action, warnings admission.Warnings) {
+	if len(warnings) == 0 || v.logger == nil {
+		return
+	}
+
+	v.logger.WarnwCtx(ctx, "", "Action definition has literal credentials", "action", action.Name, "warnings", warnings)
 }
 
 func actionValidationOptions() actionrules.Options {

@@ -2,11 +2,16 @@ package action
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -17,6 +22,7 @@ import (
 	"github.com/kretto-io/kretto/hub"
 	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
 	"github.com/kretto-io/kretto/internal/testutil"
+	"github.com/kretto-io/kretto/log"
 	"github.com/kretto-io/kretto/system/health"
 )
 
@@ -400,4 +406,32 @@ func TestInitializeActionsDefaults_SidecarAllowedWhenEnabled(t *testing.T) {
 
 	err := InitializeActionsDefaults(context.Background(), fakeClient, testutil.NewTestLogManager(t))
 	require.NoError(t, err)
+}
+
+// TestActionController_Reconcile_LogsLiteralSecretWarning checks that the controller logs the
+// literal-secret lint for an applied Action: the admission warning is lost in a GitOps pipeline, so
+// the reconcile log is the lasting trace (and it covers the Actions applied before the lint).
+func TestActionController_Reconcile_LogsLiteralSecretWarning(t *testing.T) {
+	reconciler, _, ctx := setupTest(t)
+
+	core, logs := observer.New(zapcore.WarnLevel)
+	reconciler.logger = &log.LoggerWrapper{SugaredLogger: zap.New(core).Sugar()}
+
+	namespace := conf.Config.Kubernetes.Namespace
+
+	action := createTestAction("literal-secret", namespace, 1)
+	action.Spec.Spec.Container.Env = []corev1.EnvVar{{Name: "DB_PASSWORD", Value: "s3cr3t"}}
+	require.NoError(t, reconciler.Client.Create(ctx, action))
+
+	_, err := reconciler.Reconcile(ctx, ctrl.Request{NamespacedName: types.NamespacedName{
+		Name:      action.Name,
+		Namespace: action.Namespace,
+	}})
+	require.NoError(t, err)
+
+	entries := logs.Filter(func(e observer.LoggedEntry) bool {
+		return strings.Contains(strings.ToLower(e.Message), "literal credentials")
+	}).All()
+	require.Len(t, entries, 1)
+	assert.Equal(t, "literal-secret", entries[0].ContextMap()["action"])
 }

@@ -21,6 +21,7 @@ import (
 	conf "github.com/kretto-io/kretto/config"
 	"github.com/kretto-io/kretto/hub"
 	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
+	"github.com/kretto-io/kretto/internal/actionrules"
 	"github.com/kretto-io/kretto/internal/controller/defaults"
 	"github.com/kretto-io/kretto/log"
 	"github.com/kretto-io/kretto/system/certificates"
@@ -118,6 +119,8 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 	)
 
 	// Handle a create or an update
+	r.warnSecretLiterals(ctx, action)
+
 	if err := r.processAction(ctx, action); err != nil {
 		r.logger.ErrorwCtx(ctx, "", "Failed to process action", "error", err)
 		return ctrl.Result{RequeueAfter: 1 * time.Minute}, err
@@ -293,6 +296,16 @@ func (r *Reconciler) loadExistingActions(cl client.Reader) error {
 	}
 
 	return nil
+}
+
+// warnSecretLiterals logs the advisory literal-secret lint of the Action definition
+func (r *Reconciler) warnSecretLiterals(ctx context.Context, action *actionv1.Action) {
+	warnings := actionrules.SecretLiteralWarnings(action)
+	if len(warnings) == 0 {
+		return
+	}
+
+	r.logger.WarnwCtx(ctx, "", "Action definition has literal credentials", "action", action.Name, "warnings", warnings)
 }
 
 // InitializeActionsDefaults walks every Action CRD in the namespace and fills in the defaults. It

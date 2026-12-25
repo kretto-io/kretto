@@ -7,11 +7,15 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
 	conf "github.com/kretto-io/kretto/config"
+	"github.com/kretto-io/kretto/log"
 )
 
 // TestValidateAction_UpdateRejectsNameTooLongForLabel checks that an Action update
@@ -508,4 +512,76 @@ func TestValidateAction_Sidecar_Disabled(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestValidateAction_LiteralSecretWarning checks that the Action webhook reports a credential kept
+// as a literal in the warnings channel: the Action is still admitted (advisory lint), but the
+// kubectl caller sees what to move to a Secret.
+func TestValidateAction_LiteralSecretWarning(t *testing.T) {
+	validator := &ActionValidator{}
+
+	action := &actionv1.Action{
+		ObjectMeta: metav1.ObjectMeta{Name: "test"},
+		Spec: actionv1.ActionSpec{
+			Spec: &actionv1.SpecConfig{
+				Container: &actionv1.Container{
+					Name:  "main",
+					Image: "nginx:latest",
+					Env:   []corev1.EnvVar{{Name: "DB_PASSWORD", Value: "s3cr3t"}},
+				},
+			},
+		},
+	}
+
+	warnings, err := validator.ValidateCreate(context.Background(), action)
+	require.NoError(t, err)
+	require.Len(t, warnings, 1)
+	assert.Contains(t, warnings[0], "DB_PASSWORD")
+}
+
+// TestValidateAction_LiteralSecretWarningIsLogged checks that the literal-secret lint is also
+// written to the log: the admission warning reaches only the applier, and a GitOps pipeline drops
+// it, so the log is the lasting trace.
+func TestValidateAction_LiteralSecretWarningIsLogged(t *testing.T) {
+	core, logs := observer.New(zapcore.WarnLevel)
+	validator := &ActionValidator{logger: &log.LoggerWrapper{SugaredLogger: zap.New(core).Sugar()}}
+
+	action := &actionv1.Action{
+		ObjectMeta: metav1.ObjectMeta{Name: "test"},
+		Spec: actionv1.ActionSpec{
+			Spec: &actionv1.SpecConfig{
+				Container: &actionv1.Container{
+					Name:  "main",
+					Image: "nginx:latest",
+					Env:   []corev1.EnvVar{{Name: "DB_PASSWORD", Value: "s3cr3t"}},
+				},
+			},
+		},
+	}
+
+	warnings, err := validator.ValidateUpdate(context.Background(), action, action)
+	require.NoError(t, err)
+	require.NotEmpty(t, warnings)
+
+	literalEntries := func() []observer.LoggedEntry {
+		return logs.Filter(func(e observer.LoggedEntry) bool {
+			return strings.Contains(strings.ToLower(e.Message), "literal credentials")
+		}).All()
+	}
+
+	require.Len(t, literalEntries(), 1)
+	assert.Equal(t, "test", literalEntries()[0].ContextMap()["action"])
+
+	clean := &actionv1.Action{
+		ObjectMeta: metav1.ObjectMeta{Name: "clean"},
+		Spec: actionv1.ActionSpec{
+			Spec: &actionv1.SpecConfig{
+				Container: &actionv1.Container{Name: "main", Image: "nginx:latest"},
+			},
+		},
+	}
+
+	_, err = validator.ValidateCreate(context.Background(), clean)
+	require.NoError(t, err)
+	assert.Len(t, literalEntries(), 1, "a clean Action must not log")
 }
