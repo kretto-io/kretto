@@ -199,6 +199,10 @@ func runImport(ctx context.Context, root *rootOptions, opts *importOptions) erro
 			fmt.Fprintf(os.Stderr, "warning: %s\n", msg)
 		}
 
+		for _, msg := range actionrules.SecretLiteralWarnings(action) {
+			fmt.Fprintf(os.Stderr, "warning: %s\n", msg)
+		}
+
 		if opts.noNamespace {
 			action.Namespace = ""
 		}
