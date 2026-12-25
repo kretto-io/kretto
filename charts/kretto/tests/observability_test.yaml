@@ -63,3 +63,18 @@ tests:
           value:
             - ProtobufDelim
         template: templates/servicemonitor.yaml
+
+  # The alert must divide by the metric the object emits: a stale name gives an empty vector and
+  # the alert never fires.
+  - it: KrettoLimiterMaxPods divides by the platform capacity metric
+    set:
+      alerting.enabled: true
+    asserts:
+      - contains:
+          path: spec.groups[1].rules
+          content:
+            alert: KrettoLimiterMaxPods
+            expr: sum(kretto_limiter_pods_used) / kretto_platform_capacity_pods >= 0.9
+          any: true
+        template: templates/prometheusrule.yaml
+
