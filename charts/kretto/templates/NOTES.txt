@@ -159,7 +159,7 @@ pprof: disabled (set pprof.enabled=true to enable)
 {{- end }}
 
 # System variables:
-  - KRETTO_NAMESPACE: (from fieldRef: metadata.namespace)
+  - KUBE_NAMESPACE: (from fieldRef: metadata.namespace)
 
 ---
 📋 **Useful Commands**

@@ -118,7 +118,7 @@ spec:
             {{- include "kretto.pprofEnv" . | nindent 12 }}
             {{- include "kretto.leaderElectionEnv" . | nindent 12 }}
             {{- include "kretto.instanceNameEnv" . | nindent 12 }}
-            - name: KRETTO_NAMESPACE
+            - name: KUBE_NAMESPACE
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace

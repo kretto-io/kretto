@@ -7,7 +7,7 @@ The infrastructure — CRDs, validating/mutating webhooks, leader election — c
 ## Requirements
 
 - `kretto` is installed (CRDs + webhooks).
-- The release namespace equals the operator namespace (`KRETTO_NAMESPACE`): webhooks are scoped by
+- The release namespace equals the operator namespace (`KUBE_NAMESPACE`): webhooks are scoped by
   `NamespaceSelector`, and Actions are read from that namespace only.
 - Install this chart as a **separate release after** the operator: the webhook uses
   `failurePolicy=Fail`, so an Action cannot be applied while no operator pod holds the lease.

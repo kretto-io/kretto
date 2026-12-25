@@ -185,3 +185,16 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].resources.requests.cpu
           value: 250m
+
+  # The binary reads KUBE_NAMESPACE; the chart passes the release namespace under exactly this name
+  # (a mismatch falls back to the product-name default and the pod fails on startup).
+  - it: passes the release namespace as KUBE_NAMESPACE
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KUBE_NAMESPACE
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.namespace
+
