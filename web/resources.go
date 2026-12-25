@@ -87,7 +87,9 @@ func (s *WebServer) runCronJobHandler(w http.ResponseWriter, r *http.Request) {
 
 // docgent:audience external
 func (s *WebServer) getAllActionsHandler(w http.ResponseWriter, r *http.Request) {
-	filter := contracts.ActionListFilter{}
+	filter := contracts.ActionListFilter{
+		Name: r.URL.Query().Get("name"),
+	}
 
 	if raw := r.URL.Query().Get("enabled"); raw != "" {
 		v, err := strconv.ParseBool(raw)
@@ -97,6 +99,17 @@ func (s *WebServer) getAllActionsHandler(w http.ResponseWriter, r *http.Request)
 		}
 
 		filter.Enabled = &v
+	}
+
+	// The summary view is the default
+	view := r.URL.Query().Get("view")
+	if view == "" {
+		view = contracts.ActionViewSummary
+	}
+
+	if view != contracts.ActionViewSummary && view != contracts.ActionViewFull {
+		s.respondWithError(w, r, http.StatusBadRequest, "Invalid view parameter: valid values are summary and full")
+		return
 	}
 
 	page, pageSize, ok := s.parsePageParams(w, r)
@@ -115,7 +128,7 @@ func (s *WebServer) getAllActionsHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	s.respondWithJson(w, http.StatusOK, pageResult)
+	s.respondWithJson(w, http.StatusOK, contracts.ActionSummaryPageFrom(pageResult, view == contracts.ActionViewFull))
 }
 
 // docgent:audience frontend

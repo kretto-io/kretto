@@ -60,11 +60,49 @@ components:
       - name
       - state
       type: object
-    ActionPage:
+    ActionResponse:
+      properties:
+        name:
+          type: string
+        spec:
+          additionalProperties: true
+          description: Action spec; the same shape as the Action CRD spec (config/crd/kretto.io_actions.yaml)
+          type: object
+      required:
+      - name
+      - spec
+      type: object
+    ActionSummary:
+      properties:
+        enabled:
+          type: boolean
+        limit:
+          type: integer
+        manual_run:
+          type: boolean
+        name:
+          type: string
+        payload_fields:
+          items:
+            type: string
+          type: array
+        schedule:
+          type: string
+        spec:
+          additionalProperties: true
+          description: Action spec; the same shape as the Action CRD spec (config/crd/kretto.io_actions.yaml)
+          type: object
+      required:
+      - enabled
+      - limit
+      - manual_run
+      - name
+      type: object
+    ActionSummaryPage:
       properties:
         items:
           items:
-            $ref: '#/components/schemas/ActionResponse'
+            $ref: '#/components/schemas/ActionSummary'
           type: array
         page:
           type: integer
@@ -77,18 +115,6 @@ components:
       - page
       - page_size
       - total
-      type: object
-    ActionResponse:
-      properties:
-        name:
-          type: string
-        spec:
-          additionalProperties: true
-          description: Action spec; the same shape as the Action CRD spec (config/crd/kretto.io_actions.yaml)
-          type: object
-      required:
-      - name
-      - spec
       type: object
     AuthStatusResponse:
       properties:
@@ -749,14 +775,34 @@ paths:
       x-audience: frontend
   /api/v1/actions:
     get:
-      description: Returns a page of the Actions visible in the namespace.
+      description: 'Returns a page of the Actions visible in the namespace. Every
+        item carries the summary view: the fields needed to choose an action and build
+        a task payload (name, enabled, manual_run, limit, schedule, payload_fields).
+        `view=full` adds the Action domain spec to every item: it contains the container,
+        the environment, the volumes and the delivery configuration, so it is meant
+        for the web console'
       operationId: listActions
       parameters:
+      - description: Exact Action name filter
+        in: query
+        name: name
+        schema:
+          type: string
       - description: Filter by the enabled flag
         in: query
         name: enabled
         schema:
           type: boolean
+      - description: 'List view: summary (default) or full; full adds the Action domain
+          spec to every item'
+        in: query
+        name: view
+        schema:
+          default: summary
+          enum:
+          - summary
+          - full
+          type: string
       - description: Page number (1-based)
         in: query
         name: page
@@ -776,14 +822,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ActionPage'
+                $ref: '#/components/schemas/ActionSummaryPage'
           description: A page of Actions
         "400":
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-          description: Invalid `enabled`, `page` or `page_size`
+          description: Invalid `name`, `enabled`, `view`, `page` or `page_size`
         "401":
           content:
             application/json:

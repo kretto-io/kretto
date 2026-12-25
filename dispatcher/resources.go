@@ -43,6 +43,10 @@ func (d *Dispatcher) GetAllActions(ctx context.Context, filter contracts.ActionL
 
 	result := make([]contracts.ActionResponse, 0, len(actionList.Items))
 	for _, action := range actionList.Items {
+		if filter.Name != "" && action.Name != filter.Name {
+			continue
+		}
+
 		enabled := action.Spec.Params != nil && action.Spec.Params.Enabled
 
 		if filter.Enabled != nil && enabled != *filter.Enabled {

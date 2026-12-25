@@ -244,6 +244,9 @@ class ApiClient {
   // Actions
   async getActions(params: ActionListParams = {}, signal?: AbortSignal): Promise<ActionPage> {
     const q = new URLSearchParams();
+    // The console shows the Action domain spec (image, schedule, params): the list API returns the
+    // safe summary (name, enabled, manual_run, limit, payload_fields) unless view=full is asked
+    q.set('view', 'full');
     if (params.enabled !== undefined) q.set('enabled', String(params.enabled));
     if (params.page !== undefined) q.set('page', String(params.page));
     if (params.page_size !== undefined) q.set('page_size', String(params.page_size));

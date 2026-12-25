@@ -560,7 +560,9 @@ describe('ApiClient (contract via MSW)', () => {
     expect(captured?.url).toContain('enabled=true');
   });
 
-  it('getActions omits empty filters', async () => {
+  // The console shows the Action domain spec (image, schedule, params) in the list columns, so it
+  // must ask for the full view explicitly: the list API serves the safe summary by default.
+  it('getActions asks for the full view and omits empty filters', async () => {
     let captured: CapturedRequest | undefined;
 
     server.use(
@@ -572,7 +574,7 @@ describe('ApiClient (contract via MSW)', () => {
 
     await apiClient.getActions();
 
-    expect(captured?.url).toBe('/api/v1/actions');
+    expect(captured?.url).toBe('/api/v1/actions?view=full');
   });
 
   it('getActions sends page and page_size params', async () => {
