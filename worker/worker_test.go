@@ -339,17 +339,16 @@ func TestWorker_JobAlreadyExists(t *testing.T) {
 	}
 }
 
-// TestWorker_ContextCancellation checks that on context cancellation the task stays in the main queue.
+// TestWorker_ContextCancellation checks that a worker whose context is already cancelled does not
+// take a task: the message stays in the queue and no Job is created.
 //
-// Route: Add task to queue -> Run worker -> Cancel context -> Check len queue = 1
+// Route: Add task to queue -> Cancel context -> Run worker -> Queue len = 1, no Job
 func TestWorker_ContextCancellation(t *testing.T) {
 	var testQueueTypes = []string{"list", "stream"}
 	for _, queueType := range testQueueTypes {
 		t.Run(queueType, func(t *testing.T) {
 			_, testRedis, fakeK8s, limiter, _, obsManager, actionProvider := setupTest(t, queueType)
 			q := testRedis.Client
-
-			ctx, cancel := context.WithCancel(context.Background())
 
 			pauseCh := make(chan bool)
 
@@ -364,18 +363,31 @@ func TestWorker_ContextCancellation(t *testing.T) {
 			taskJSON, err := json.Marshal(task)
 			require.NoError(t, err)
 
-			err = q.Enqueue(ctx, redisclient.QueueJobs, "", taskJSON)
-			require.NoError(t, err)
+			require.NoError(t, q.Enqueue(context.Background(), redisclient.QueueJobs, "", taskJSON))
 
-			go worker.Run(ctx)
-
+			// Cancel before the worker starts: the Run loop sees Done and exits without dequeuing.
+			// Cancelling after `go worker.Run(ctx)` raced with the first dequeue — under load the
+			// worker could take the task and ack it before cancel() ran.
+			ctx, cancel := context.WithCancel(context.Background())
 			cancel()
 
-			time.Sleep(100 * time.Millisecond)
+			stopped := make(chan struct{})
+			go func() {
+				worker.Run(ctx)
+				close(stopped)
+			}()
 
-			queueLen, err := q.GetQueueLength(context.Background(), redisclient.QueueJobs, "")
+			select {
+			case <-stopped:
+			case <-time.After(3 * time.Second):
+				t.Fatal("the worker did not stop on a cancelled context")
+			}
+
+			requireQueueLen(t, q, context.Background(), redisclient.QueueJobs, "", 1)
+
+			jobs, err := fakeK8s.BatchV1().Jobs(conf.Config.Kubernetes.Namespace).List(context.Background(), metav1.ListOptions{})
 			require.NoError(t, err)
-			assert.Equal(t, int64(1), queueLen, "the task must stay in the queue on context cancellation")
+			assert.Empty(t, jobs.Items, "no Job must be created")
 		})
 	}
 }
