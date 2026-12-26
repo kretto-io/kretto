@@ -1,8 +1,9 @@
 import '@ant-design/v5-patch-for-react-19';
 import '@testing-library/jest-dom/vitest';
 import { beforeAll, afterEach, afterAll } from 'vitest';
+import { act, createElement } from 'react';
 import { cleanup, configure } from '@testing-library/react';
-import { message, notification, Modal } from 'antd';
+import { ConfigProvider, message, notification, Modal } from 'antd';
 import { server } from './mocks/server';
 
 // antd mounts dropdowns/modals through portals and animations: the default 1000 ms
@@ -10,8 +11,17 @@ import { server } from './mocks/server';
 // CronJobs > calls runCronJob…: "Unable to find role=button /Yes/").
 configure({ asyncUtilTimeout: 5000 });
 
+// Disable antd motion for the static portals (message/notification/Modal). rc-motion's leave
+// animation never finishes in jsdom, so its state updates arrive after the test, outside
+// `act()`, and React logs "An update to CSSMotion ...". Static roots ignore a test's
+// ConfigProvider, so the theme is applied through the global holderRender.
+ConfigProvider.config({
+  holderRender: (children) =>
+    createElement(ConfigProvider, { theme: { token: { motion: false } } }, children),
+});
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-afterEach(() => {
+afterEach(async () => {
   server.resetHandlers();
 
   // Unmount React trees created via @testing-library `render` (auto-cleanup is on
@@ -24,9 +34,15 @@ afterEach(() => {
   // can fire after jsdom is torn down, throwing
   // "ReferenceError: window is not defined" (a flaky unhandled error that fails
   // the run even though every test passed).
-  message.destroy();
-  notification.destroy();
-  Modal.destroyAll();
+  //
+  // The roots are React trees: destroying them outside `act()` makes React warn
+  // "An update to Root inside a test was not wrapped in act(...)" in every test
+  // of every file, even those that never render antd.
+  await act(async () => {
+    message.destroy();
+    notification.destroy();
+    Modal.destroyAll();
+  });
 });
 afterAll(() => server.close());
 

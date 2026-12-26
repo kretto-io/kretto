@@ -72,11 +72,13 @@ function lastToastText(): string {
  */
 const mockAssign = vi.fn();
 
-beforeEach(() => {
+beforeEach(async () => {
   mockAssign.mockReset();
   // antd toasts live in a shared document portal: without a reset the "tail" of the previous test
   // gets into the current check.
-  message.destroy();
+  await act(async () => {
+    message.destroy();
+  });
   // Portal nodes live until the animation ends: remove them by hand, otherwise lastToastText()
   // will see the previous test's toast.
   document.querySelectorAll('.ant-message-notice').forEach((node) => node.remove());

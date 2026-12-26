@@ -482,7 +482,9 @@ describe('Jobs', () => {
     await waitFor(() => expect(screen.getByText('job-1')).toBeTruthy());
 
     // "⋯" opens the menu and does not drill into the job: a click on a button inside the row is not a row click.
-    fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    });
 
     expect(mockNavigate).not.toHaveBeenCalled();
   });
