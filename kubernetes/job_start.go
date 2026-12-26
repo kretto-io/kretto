@@ -14,14 +14,14 @@ import (
 // target system learns nothing
 const (
 	// JobStartWatchdogReasonAnnotation is the reason category for which the watchdog ended the Job
-	JobStartWatchdogReasonAnnotation = "github.com/kretto-io/kretto/start-watchdog-reason"
+	JobStartWatchdogReasonAnnotation = "kretto/start-watchdog-reason"
 
 	// JobStartWatchdogMessageAnnotation holds the reason details from kubelet or the scheduler
 	// (for example "0/3 nodes are available: 3 Insufficient cpu.")
-	JobStartWatchdogMessageAnnotation = "github.com/kretto-io/kretto/start-watchdog-message"
+	JobStartWatchdogMessageAnnotation = "kretto/start-watchdog-message"
 
 	// JobStartWatchdogStateAnnotation is the phase of the verdict
-	JobStartWatchdogStateAnnotation = "github.com/kretto-io/kretto/start-watchdog-state"
+	JobStartWatchdogStateAnnotation = "kretto/start-watchdog-state"
 
 	// JobStartNoPodReason: the Job pods are not created yet (admission rejects the pod, for example)
 	JobStartNoPodReason = "NoPodCreated"

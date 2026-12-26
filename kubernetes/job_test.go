@@ -168,7 +168,7 @@ func TestPrepareJobFromCronJob_ManualRun(t *testing.T) {
 		"job_type":   "perf-test",
 		"trigger-by": contracts.TriggerSchedule,
 	}
-	templateAnnotations := map[string]string{"github.com/kretto-io/kretto/parent": "cronJob"}
+	templateAnnotations := map[string]string{ParentAnnotation: "cronJob"}
 
 	cronJob := &batchv1.CronJob{
 		ObjectMeta: metav1.ObjectMeta{Name: "cronjob-perf-test", Namespace: "test-namespace"},
@@ -209,8 +209,8 @@ func TestPrepareJobFromCronJob_ManualRun(t *testing.T) {
 	assert.Equal(t, contracts.TriggerManual, job.Spec.Template.Labels["trigger-by"])
 
 	// The origin annotation is needed by the pod controller to distinguish cron pods
-	assert.Equal(t, "cronJob", job.Annotations["github.com/kretto-io/kretto/parent"])
-	assert.Equal(t, "cronJob", job.Spec.Template.Annotations["github.com/kretto-io/kretto/parent"])
+	assert.Equal(t, "cronJob", job.Annotations[ParentAnnotation])
+	assert.Equal(t, "cronJob", job.Spec.Template.Annotations[ParentAnnotation])
 
 	// The ownerReference to the CronJob is preserved
 	require.Len(t, job.OwnerReferences, 1)

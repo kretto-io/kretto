@@ -28,7 +28,12 @@ const (
 	// CronJob run with concurrencyPolicy=Replace. It tells the job controller that the
 	// limiter slot was already freed synchronously, so the counter must not be decremented
 	// again
-	ReplaceByManualRunAnnotation = "github.com/kretto-io/kretto/replaced-by-manual-run"
+	ReplaceByManualRunAnnotation = "kretto/replaced-by-manual-run"
+
+	// ParentAnnotation marks the object kind that created a Job or a Pod: "cronJob" for a Job
+	// spawned by a CronJob (a manual run) and "job" for a Job made from a task. The key must be
+	// a valid qualified name: exactly one "/" and a DNS-subdomain prefix
+	ParentAnnotation = "kretto/parent"
 )
 
 func convertMapToEnvVars(envMap map[string]string) []corev1.EnvVar {
@@ -94,7 +99,7 @@ func PrepareAnnotations(ctx context.Context, spanHelper *observability.SpanHelpe
 				dataAnnotations[key] = value
 			}
 		}
-		dataAnnotations["github.com/kretto-io/kretto/parent"] = "cronJob"
+		dataAnnotations[ParentAnnotation] = "cronJob"
 
 		return dataAnnotations
 	}
@@ -117,7 +122,7 @@ func PrepareAnnotations(ctx context.Context, spanHelper *observability.SpanHelpe
 			}
 		}
 
-		dataAnnotations["github.com/kretto-io/kretto/parent"] = "job"
+		dataAnnotations[ParentAnnotation] = "job"
 
 		return dataAnnotations
 	}
