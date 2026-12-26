@@ -1,15 +1,24 @@
 import '@ant-design/v5-patch-for-react-19';
 import '@testing-library/jest-dom/vitest';
 import { beforeAll, afterEach, afterAll } from 'vitest';
-import { act } from 'react';
+import { act, createElement } from 'react';
 import { cleanup, configure } from '@testing-library/react';
-import { message, notification, Modal } from 'antd';
+import { ConfigProvider, message, notification, Modal } from 'antd';
 import { server } from './mocks/server';
 
 // antd mounts dropdowns/modals through portals and animations: the default 1000 ms
 // asyncUtilTimeout is not always enough under coverage instrumentation (a flake in
 // CronJobs > calls runCronJob…: "Unable to find role=button /Yes/").
 configure({ asyncUtilTimeout: 5000 });
+
+// Disable antd motion for the static portals (message/notification/Modal). rc-motion's leave
+// animation never finishes in jsdom, so its state updates arrive after the test, outside
+// `act()`, and React logs "An update to CSSMotion ...". Static roots ignore a test's
+// ConfigProvider, so the theme is applied through the global holderRender.
+ConfigProvider.config({
+  holderRender: (children) =>
+    createElement(ConfigProvider, { theme: { token: { motion: false } } }, children),
+});
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(async () => {
