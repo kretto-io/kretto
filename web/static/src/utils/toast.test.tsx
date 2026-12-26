@@ -1,6 +1,7 @@
 /// <reference types="vitest" />
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { act } from 'react';
 import { message } from 'antd';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import {
@@ -21,9 +22,11 @@ import {
  * checked through API calls: message.open with the longer duration and message.destroy(key).
  */
 describe('toast helpers', () => {
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks();
-    message.destroy();
+    await act(async () => {
+      message.destroy();
+    });
     document.querySelectorAll('.ant-message-notice').forEach((node) => node.remove());
   });
 
@@ -31,7 +34,9 @@ describe('toast helpers', () => {
     const openSpy = vi.spyOn(message, 'open');
     const destroySpy = vi.spyOn(message, 'destroy').mockImplementation(() => {});
 
-    showErrorToast('Failed to load: Redis is unavailable');
+    act(() => {
+      showErrorToast('Failed to load: Redis is unavailable');
+    });
 
     await waitFor(() => {
       expect(screen.getByText('Failed to load: Redis is unavailable')).toBeTruthy();
@@ -51,7 +56,9 @@ describe('toast helpers', () => {
     const openSpy = vi.spyOn(message, 'open');
     const destroySpy = vi.spyOn(message, 'destroy').mockImplementation(() => {});
 
-    showSuccessToast('Deleted 1 message(s)');
+    act(() => {
+      showSuccessToast('Deleted 1 message(s)');
+    });
 
     await waitFor(() => {
       expect(screen.getByText('Deleted 1 message(s)')).toBeTruthy();

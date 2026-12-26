@@ -1,6 +1,7 @@
 import '@ant-design/v5-patch-for-react-19';
 import '@testing-library/jest-dom/vitest';
 import { beforeAll, afterEach, afterAll } from 'vitest';
+import { act } from 'react';
 import { cleanup, configure } from '@testing-library/react';
 import { message, notification, Modal } from 'antd';
 import { server } from './mocks/server';
@@ -11,7 +12,7 @@ import { server } from './mocks/server';
 configure({ asyncUtilTimeout: 5000 });
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-afterEach(() => {
+afterEach(async () => {
   server.resetHandlers();
 
   // Unmount React trees created via @testing-library `render` (auto-cleanup is on
@@ -24,9 +25,15 @@ afterEach(() => {
   // can fire after jsdom is torn down, throwing
   // "ReferenceError: window is not defined" (a flaky unhandled error that fails
   // the run even though every test passed).
-  message.destroy();
-  notification.destroy();
-  Modal.destroyAll();
+  //
+  // The roots are React trees: destroying them outside `act()` makes React warn
+  // "An update to Root inside a test was not wrapped in act(...)" in every test
+  // of every file, even those that never render antd.
+  await act(async () => {
+    message.destroy();
+    notification.destroy();
+    Modal.destroyAll();
+  });
 });
 afterAll(() => server.close());
 
