@@ -25,7 +25,7 @@ by the application at startup, not by the chart.
 
 | Value | Default | Purpose |
 |---|---|---|
-| `image.repository` / `image.tag` | `kretto` / `v0.31.8` | image and immutable release tag |
+| `image.registry` / `image.repository` / `image.tag` | `ghcr.io` / `kretto-io/kretto` / `v0.31.9` | image and immutable release tag |
 | `leaderElection.enabled` / `.id` | `true` / `kretto-leader` | single active pod |
 | `strategy.type` | `Recreate` | `RollingUpdate` hangs while the old pod holds the lease |
 | `resources.limits.memory` / `.requests.memory` | `64Mi` / `16Mi` | the operator idles at ~63 MB RSS |
