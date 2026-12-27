@@ -30,11 +30,11 @@ leaderElection:
   id: kretto-leader
 
 image:
-  registry: ""
-  repository: kretto
+  registry: ghcr.io
+  repository: kretto-io/kretto
   pullPolicy: IfNotPresent
   # Immutable release tag (not `latest`). Keep in sync with appVersion/CI_COMMIT_TAG.
-  tag: "v0.31.8"
+  tag: "v0.31.9"
   # When set, the digest wins over the tag: kubelet pulls by digest, the tag stays for humans.
   digest: ""
 
