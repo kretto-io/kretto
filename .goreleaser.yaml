@@ -3,28 +3,8 @@ version: 2
 project_name: kretto
 
 builds:
-  - id: kretto
-    main: .
-    binary: kretto
-    env:
-      - CGO_ENABLED=0
-    goos:
-      - linux
-    goarch:
-      - amd64
-      - arm64
-    flags:
-      - -trimpath
-      - -buildvcs=false
-    ldflags:
-      - -s -w
-      - -X github.com/kretto-io/kretto/version.Release={{ .Version }}
-      - -X github.com/kretto-io/kretto/version.Commit={{ .ShortCommit }}
-      - -X github.com/kretto-io/kretto/version.BuildTime={{ .Date }}
-    # The runner disk is 14 GB and GOCACHE grows for every target: drop it after each target.
-    hooks:
-      post:
-        - go clean -cache
+  # Only the CLI is published as an archive; the kretto binary ships inside the container image
+  # (Dockerfile, built by the image job of the release workflow).
   - id: krettoctl
     main: ./cmd/krettoctl
     binary: krettoctl
@@ -51,12 +31,6 @@ builds:
         - go clean -cache
 
 archives:
-  - id: kretto
-    ids:
-      - kretto
-    formats:
-      - tar.gz
-    name_template: "kretto_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
   - id: krettoctl
     ids:
       - krettoctl
