@@ -5,7 +5,7 @@ home: https://github.com/kretto-io/kretto
 sources:
   - https://github.com/kretto-io/kretto
 type: application
-version: 0.2.2
+version: 0.2.3
 appVersion: "v0.31.9"
 # The kretto operator needs Kubernetes >= 1.28; older clusters are rejected by Helm.
 kubeVersion: ">=1.28.0-0"
@@ -20,4 +20,4 @@ annotations:
   artifacthub.io/license: Apache-2.0
   artifacthub.io/changes: |
     - kind: changed
-      description: Application version updated to v0.31.9
+      description: Chart OCI artifacts are signed with cosign (keyless)

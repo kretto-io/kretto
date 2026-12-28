@@ -32,7 +32,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 0.3.2
+version: 0.3.3
 
 # Application version — the release tag (CI_COMMIT_TAG), used as the default for image.tag in
 # kretto.image. Keep it in sync with the release: a mismatch ships the wrong image by default.
@@ -46,8 +46,10 @@ annotations:
   artifacthub.io/operatorCapabilities: "Deep Insights"
   artifacthub.io/license: Apache-2.0
   artifacthub.io/changes: |
+    - kind: added
+      description: Grafana dashboard metadata, catalog link and link to grafana.com dashboard 26304
     - kind: changed
-      description: Default image registry is ghcr.io/kretto-io and the default image tag is v0.31.9
+      description: Chart OCI artifacts are signed with cosign (keyless)
   artifacthub.io/links: |
     - name: Grafana dashboard
       url: https://grafana.com/grafana/dashboards/26304/
