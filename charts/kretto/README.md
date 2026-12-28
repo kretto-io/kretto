@@ -173,7 +173,8 @@ Metrics are served on `metrics.port` (`METRICS_PORT`); histograms are native onl
   the histogram-based rules; `alerting.labels`/`annotations`/`extraRuleGroups` tune routing and add
   groups;
 - `grafanaDashboard.enabled: true` — the dashboard ConfigMap, picked up by the Grafana sidecar via
-  `grafanaDashboard.labels`;
+  `grafanaDashboard.labels`; the same dashboard is published in the Grafana catalog as
+  [ID 26304](https://grafana.com/grafana/dashboards/26304/) (importable by ID in Grafana);
 - `pprof.enabled: true` — the pprof port (`pprof.port`, 8082) for `kubectl port-forward`.
 
 ## Webhook
