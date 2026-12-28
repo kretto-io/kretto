@@ -54,6 +54,20 @@ func getEnvInt(key string, defaultValue int) (int, error) {
 	return defaultValue, nil
 }
 
+// getEnvInt32 returns int32 from env or default with error handling
+func getEnvInt32(key string, defaultValue int32) (int32, error) {
+	if value, exists := os.LookupEnv(key); exists {
+		intValue, err := strconv.ParseInt(value, 10, 32)
+		if err != nil {
+			return defaultValue, fmt.Errorf("invalid integer value for %s: %s", key, value)
+		}
+
+		return int32(intValue), nil
+	}
+
+	return defaultValue, nil
+}
+
 // getEnvDuration returns duration from env or default with error handling
 func getEnvDuration(key string, defaultValue time.Duration) (time.Duration, error) {
 	if value, exists := os.LookupEnv(key); exists {
