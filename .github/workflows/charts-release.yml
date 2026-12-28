@@ -54,12 +54,15 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@v4.1.4
       - name: Sign chart (keyless)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           chart='${{ steps.chart.outputs.chart }}'
           version='${{ steps.chart.outputs.version }}'
-          # helm registry login (earlier step) leaves the GHCR credentials in the
-          # docker config, which cosign reads; OIDC comes from id-token: write.
+          # helm registry login keeps its credentials in helm's own registry config;
+          # cosign reads the docker config, so log in there as well (OIDC from id-token: write).
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           cosign sign --yes "ghcr.io/kretto-io/charts/$(basename "$chart"):${version}"
       - name: Create GitHub release
         env:
