@@ -48,6 +48,9 @@ annotations:
   artifacthub.io/changes: |
     - kind: changed
       description: Default image registry is ghcr.io/kretto-io and the default image tag is v0.31.9
+  artifacthub.io/links: |
+    - name: Grafana dashboard
+      url: https://grafana.com/grafana/dashboards/26304/
 
 dependencies:
   - name: crds
