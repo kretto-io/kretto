@@ -512,11 +512,11 @@ func (cfg *Configuration) loadFromEnv() error {
 	}
 
 	if !cfg.isFlagSet("kretto-max-total-pods") {
-		val, err := getEnvInt("KRETTO_MAX_TOTAL_PODS", 0)
+		val, err := getEnvInt32("KRETTO_MAX_TOTAL_PODS", 0)
 		if err != nil {
 			return fmt.Errorf("invalid KRETTO_MAX_TOTAL_PODS: %w", err)
 		}
-		cfg.Dispatcher.MaxTotalPods = int32(val)
+		cfg.Dispatcher.MaxTotalPods = val
 	}
 
 	if !cfg.isFlagSet("log-level") {
@@ -832,7 +832,7 @@ func (cfg *Configuration) loadFromEnv() error {
 	}
 
 	if !cfg.isFlagSet("kube-ttl-max-items") {
-		val, err := getEnvInt("KUBE_TTL_ACTIONEXECUTIONS_MAX_ITEMS", int(actionrules.TTLMaxItems))
+		val, err := getEnvInt32("KUBE_TTL_ACTIONEXECUTIONS_MAX_ITEMS", actionrules.TTLMaxItems)
 		if err != nil {
 			return fmt.Errorf("invalid KUBE_TTL_ACTIONEXECUTIONS_MAX_ITEMS: %w", err)
 		}
@@ -1908,6 +1908,10 @@ func (cfg *Configuration) Validate() error {
 		cfg.Kubernetes.TTLActionExecutionMaxAge = actionrules.TTLMaxAge
 	} else if cfg.Kubernetes.TTLActionExecutionMaxAge > 30*24*time.Hour {
 		return fmt.Errorf("ttl MaxAge for ActionExecution cannot be more 30d")
+	}
+
+	if cfg.Kubernetes.TTLActionExecutionMaxItems < 0 {
+		return fmt.Errorf("invalid kube-ttl-max-items: %d, must be >= 0", cfg.Kubernetes.TTLActionExecutionMaxItems)
 	}
 
 	if cfg.Kubernetes.TTLActionExecutionMaxItems == 0 {
