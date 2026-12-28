@@ -100,6 +100,10 @@ jobs:
         with:
           image: ghcr.io/kretto-io/kretto@${{ steps.image.outputs.digest }}
           output-file: kretto-image.spdx.json
+          # The attach below is ours (cosign attest + gh release upload): the action's own upload
+          # needs actions: read on GITHUB_TOKEN and would attach a duplicate SBOM.
+          upload-artifact: false
+          upload-release-assets: false
       - name: Attest SBOM for the image
         run: cosign attest --yes --type spdxjson --predicate kretto-image.spdx.json "ghcr.io/kretto-io/kretto@${{ steps.image.outputs.digest }}"
       - name: Attach SBOM to the release
