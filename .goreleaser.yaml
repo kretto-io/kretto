@@ -56,10 +56,8 @@ changelog:
   format: '{{ .SHA }}: {{ .Message }} ({{ with .AuthorUsername }}@{{ . }}{{ else }}{{ if contains .AuthorEmail "users.noreply.github.com" }}@{{ index (split .AuthorEmail "@") 0 }}{{ else }}{{ .AuthorName }}{{ end }}{{ end }})'
   filters:
     exclude:
-      - "^docs:"
-      - "^test:"
-      - "^chore:"
-      - "^ci:"
+      # Conventional Commits these types, with or without a scope: docs:, test(ui):, chore(deps):, ci: ...
+      - "^(docs|test|chore|ci)(\\([^)]*\\))?!?:"
   groups:
     - title: Features
       regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
