@@ -1,14 +1,10 @@
 package web
 
 import (
-	"fmt"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/gorilla/mux"
-
-	"github.com/kretto-io/kretto/internal/contracts"
 )
 
 // isAPIPath reports a path of the HTTP API rather than the SPA
@@ -64,19 +60,4 @@ func metricsMethod(method string) string {
 	}
 
 	return "OTHER"
-}
-
-// queueMessagesLimit parses the `?limit=` of the messages route
-func queueMessagesLimit(raw string) (int64, error) {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return contracts.QueueMessagesLimitDefault, nil
-	}
-
-	limit, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("limit must be an integer")
-	}
-
-	return contracts.NormalizeQueueMessagesLimit(limit)
 }
