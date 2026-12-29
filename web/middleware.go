@@ -142,10 +142,13 @@ func (s *WebServer) authMiddleware(next http.Handler) http.Handler {
 
 func (s *WebServer) loggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/health" || r.URL.Path == "/ready" || r.URL.Path == "/metrics" || strings.HasPrefix(r.URL.Path, "/assets/") {
+		if r.URL.Path == "/health" || r.URL.Path == "/ready" || r.URL.Path == "/metrics" {
 			next.ServeHTTP(w, r)
+
 			return
 		}
+
+		assetRequest := strings.HasPrefix(r.URL.Path, "/assets/")
 
 		start := time.Now()
 
@@ -180,7 +183,7 @@ func (s *WebServer) loggingMiddleware(next http.Handler) http.Handler {
 			s.logger.WarnwCtx(r.Context(), "", "HTTP request completed with client error", logFields...)
 
 		default:
-			if conf.Config.WebServer.RequestLogging && r.URL.Path != "/statuses" {
+			if conf.Config.WebServer.RequestLogging && r.URL.Path != "/statuses" && !assetRequest {
 				s.logger.InfowCtx(r.Context(), "", "HTTP request completed", logFields...)
 			}
 		}
@@ -240,6 +243,33 @@ func (s *WebServer) csrfMiddleware(next http.Handler) http.Handler {
 		}
 
 		next.ServeHTTP(w, r)
+	})
+}
+
+// basePathMiddleware rewrites the request path when the reverse proxy forwards the base path
+// prefix: /dispatcher/api/v1/jobs arrives as /api/v1/jobs. A path without the prefix (the proxy
+// strips it) is left as is
+func (s *WebServer) basePathMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		base := requestBasePath(r)
+		if base == "/" {
+			next.ServeHTTP(w, r)
+
+			return
+		}
+
+		stripped := stripBasePath(r.URL.Path, base)
+		if stripped == r.URL.Path {
+			next.ServeHTTP(w, r)
+
+			return
+		}
+
+		r2 := r.Clone(r.Context())
+		r2.URL.Path = stripped
+		r2.URL.RawPath = ""
+
+		next.ServeHTTP(w, r2)
 	})
 }
 

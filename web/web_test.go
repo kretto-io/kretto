@@ -65,7 +65,7 @@ func setupWebServerTestWith(t *testing.T, secret *corev1.Secret, mutate func()) 
 	ws := NewWebServer(ctx, nil, testutil_observability.NewTestMetrics(t), actionProvider, authManager, testutil.NewTestLogger(t))
 	ws.setupRoutes()
 
-	ts := httptest.NewServer(ws.router)
+	ts := httptest.NewServer(ws.server.Handler)
 
 	health.InitHealthManager()
 

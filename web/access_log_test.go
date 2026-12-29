@@ -162,3 +162,84 @@ func TestLoggingMiddleware_StatusesSuccessSkipped(t *testing.T) {
 		})
 	}
 }
+
+// TestLoggingMiddleware_AssetFailuresLogged checks the access log contract for the built
+// bundle: successful /assets/* requests stay silent, while a failed one is logged as warn even
+// with request logging off. Before, assets were skipped before the status was known, so a 404
+// on a bundle was invisible both in the browser (index.html instead of 404) and in the log.
+//
+// Route: loggingMiddleware -> /assets/<file> -> 2xx silent, 4xx warn
+func TestLoggingMiddleware_AssetFailuresLogged(t *testing.T) {
+	tests := []struct {
+		name       string
+		path       string
+		status     int
+		logging    bool
+		wantLogged bool
+		wantLevel  string
+	}{
+		{
+			name:       "asset 200 is silent",
+			path:       "/assets/index-abc.js",
+			status:     http.StatusOK,
+			logging:    true,
+			wantLogged: false,
+		},
+		{
+			name:       "asset 404 is logged as warn",
+			path:       "/assets/index-abc.js",
+			status:     http.StatusNotFound,
+			logging:    true,
+			wantLogged: true,
+			wantLevel:  "warn",
+		},
+		{
+			name:       "asset 404 is logged even when request logging is off",
+			path:       "/assets/index-abc.js",
+			status:     http.StatusNotFound,
+			logging:    false,
+			wantLogged: true,
+			wantLevel:  "warn",
+		},
+		{
+			name:       "asset 500 is logged as error",
+			path:       "/assets/index-abc.js",
+			status:     http.StatusInternalServerError,
+			logging:    true,
+			wantLogged: true,
+			wantLevel:  "error",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			config := testutil.NewTestConfig(t)
+			config.Setup()
+			t.Cleanup(config.Cleanup)
+			conf.Config.WebServer.RequestLogging = tt.logging
+
+			recorder := newAccessLogRecorder()
+			ws := &WebServer{logger: recorder}
+
+			handler := ws.loggingMiddleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(tt.status)
+			}))
+
+			req := httptest.NewRequest(http.MethodGet, tt.path, nil)
+			handler.ServeHTTP(httptest.NewRecorder(), req)
+
+			if !tt.wantLogged {
+				assert.Empty(t, recorder.entries, "path %s with status %d must not be logged", tt.path, tt.status)
+
+				return
+			}
+
+			require.Len(t, recorder.entries, 1)
+
+			entry := recorder.entries[0]
+			assert.Equal(t, tt.wantLevel, entry.level)
+			assert.Equal(t, tt.path, entry.kv["path"])
+			assert.Equal(t, tt.status, entry.kv["status"])
+		})
+	}
+}

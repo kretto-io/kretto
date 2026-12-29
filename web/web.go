@@ -127,7 +127,6 @@ func NewWebServer(ctx context.Context, tracingService *observability.TracingServ
 
 	server := &http.Server{
 		Addr:              fmt.Sprintf(":%s", conf.Config.WebServer.Port),
-		Handler:           router,
 		ReadHeaderTimeout: httpServerReadHeaderTimeout,
 		IdleTimeout:       httpServerIdleTimeout,
 		BaseContext: func(_ net.Listener) context.Context {
@@ -149,6 +148,7 @@ func NewWebServer(ctx context.Context, tracingService *observability.TracingServ
 		redisBudget:    redisRequestTimeout,
 	}
 	webServer.ext = newExtension(webServer)
+	server.Handler = webServer.basePathMiddleware(router)
 
 	return webServer
 }
