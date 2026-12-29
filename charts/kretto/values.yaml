@@ -92,9 +92,9 @@ web:
   # Base path the SPA is served under (a sub-path in k8s, e.g. /kretto).
   # Passed to the container as WEB_BASE_PATH. Empty means the root path.
   # The value is validated at startup: only [A-Za-z0-9._~-] segments are allowed
-  # (it is injected into <base href> and into an inline script); otherwise the service
-  # refuses to start. The X-Forwarded-Prefix header from the ingress takes precedence
-  # and is checked by the same rule: an invalid value is ignored, the one below is used.
+  # (it is injected into <base href>); otherwise the service refuses to start. The
+  # X-Forwarded-Prefix header from the ingress takes precedence and is checked by the
+  # same rule: an invalid value is ignored, the one below is used.
   basePath: ""
   # Content-Security-Policy mode: enforce (default) | report-only | off.
   # Passed to the container as WEB_CSP_MODE. `off` removes XSS protection in the UI;

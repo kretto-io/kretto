@@ -167,6 +167,125 @@ func TestSPAHandler_BrowserVsAPI(t *testing.T) {
 	}
 }
 
+// TestStripBasePath checks the prefix removal for both proxy shapes: a path that still carries
+// the base path (/dispatcher/theme-boot.js) and one the proxy already rewrote (/theme-boot.js).
+func TestStripBasePath(t *testing.T) {
+	tests := []struct {
+		name string
+		path string
+		base string
+		want string
+	}{
+		{name: "root base keeps the path", path: "/api/v1/jobs", base: "/", want: "/api/v1/jobs"},
+		{name: "asset under the base path", path: "/dispatcher/theme-boot.js", base: "/dispatcher/", want: "/theme-boot.js"},
+		{name: "api under the base path", path: "/dispatcher/api/v1/jobs", base: "/dispatcher/", want: "/api/v1/jobs"},
+		{name: "base path root", path: "/dispatcher/", base: "/dispatcher/", want: "/"},
+		{name: "base path without the trailing slash", path: "/dispatcher", base: "/dispatcher/", want: "/"},
+		{name: "stripped by the proxy", path: "/api/v1/jobs", base: "/dispatcher/", want: "/api/v1/jobs"},
+		{name: "lookalike prefix is kept", path: "/dispatcher-other/jobs", base: "/dispatcher/", want: "/dispatcher-other/jobs"},
+		{name: "nested base", path: "/edge/dispatcher/theme-boot.js", base: "/edge/dispatcher/", want: "/theme-boot.js"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, stripBasePath(tt.path, tt.base))
+		})
+	}
+}
+
+// TestBasePathMiddleware_PrefixedRequests checks the deployment shape where the reverse proxy
+// forwards the base path prefix unchanged: the SPA shell, its bundle and the API stay reachable
+// under /dispatcher/*. Before, every prefixed path fell through to index.html as text/html, and
+// the browser blocked the scripts on the MIME check.
+//
+// Route: GET /dispatcher/ , /dispatcher/theme-boot.js , /dispatcher/api/v1/jobs -> basePathMiddleware
+func TestBasePathMiddleware_PrefixedRequests(t *testing.T) {
+	ws, _, cancel := setupWebServerOnlyRoutes(t)
+	defer cancel()
+
+	// The server handler is the wrapped router: the prefix has to be stripped before mux matches
+	handler := ws.server.Handler
+
+	t.Run("SPA shell carries the base href", func(t *testing.T) {
+		conf.Config.WebServer.BasePath = "/dispatcher"
+
+		req := httptest.NewRequest(http.MethodGet, "/dispatcher/", nil)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		require.Equal(t, http.StatusOK, w.Code)
+		assert.Contains(t, w.Header().Get("Content-Type"), "text/html")
+		assert.Contains(t, w.Body.String(), `<base href="/dispatcher/">`)
+	})
+
+	t.Run("bundle file is served, not the shell", func(t *testing.T) {
+		conf.Config.WebServer.BasePath = "/dispatcher"
+
+		req := httptest.NewRequest(http.MethodGet, "/dispatcher/theme-boot.js", nil)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		require.Equal(t, http.StatusOK, w.Code)
+		assert.NotContains(t, w.Header().Get("Content-Type"), "text/html")
+	})
+
+	t.Run("API is reachable under the base path", func(t *testing.T) {
+		conf.Config.WebServer.BasePath = "/dispatcher"
+
+		req := httptest.NewRequest(http.MethodGet, "/dispatcher/api/v1/jobs", nil)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		require.Equal(t, http.StatusOK, w.Code)
+		assert.Contains(t, w.Header().Get("Content-Type"), "application/json")
+	})
+
+	t.Run("X-Forwarded-Prefix prefix is stripped too", func(t *testing.T) {
+		conf.Config.WebServer.BasePath = ""
+
+		req := httptest.NewRequest(http.MethodGet, "/edge/theme-boot.js", nil)
+		req.Header.Set("X-Forwarded-Prefix", "/edge")
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		require.Equal(t, http.StatusOK, w.Code)
+		assert.NotContains(t, w.Header().Get("Content-Type"), "text/html")
+	})
+
+	t.Run("proxy that strips the prefix keeps working", func(t *testing.T) {
+		conf.Config.WebServer.BasePath = "/dispatcher"
+
+		req := httptest.NewRequest(http.MethodGet, "/theme-boot.js", nil)
+		req.Header.Set("X-Forwarded-Prefix", "/dispatcher")
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		require.Equal(t, http.StatusOK, w.Code)
+		assert.NotContains(t, w.Header().Get("Content-Type"), "text/html")
+	})
+}
+
+// TestSPAHandler_MissingAsset_NotFound checks that a missing bundle file answers 404 instead of
+// the SPA shell: index.html served for a script is blocked by the browser as a MIME mismatch and
+// hides the real cause (a wrong base path, a stale index.html or an incomplete dist).
+//
+// Route: GET /assets/<missing>.js -> 404, GET /jobs/missing -> 200 index.html
+func TestSPAHandler_MissingAsset_NotFound(t *testing.T) {
+	_, router, cancel := setupWebServerOnlyRoutes(t)
+	defer cancel()
+
+	asset := serveGet(t, router, "/assets/missing-deadbeef.js")
+	require.Equal(t, http.StatusNotFound, asset.Code)
+	assert.NotContains(t, asset.Header().Get("Content-Type"), "text/html")
+
+	root := serveGet(t, router, "/theme-boot-missing.js")
+	require.Equal(t, http.StatusNotFound, root.Code)
+
+	spa := serveGet(t, router, "/jobs/missing")
+	require.Equal(t, http.StatusOK, spa.Code)
+	assert.Contains(t, spa.Header().Get("Content-Type"), "text/html")
+}
+
 // TestNormalizeBasePath checks the canonical form of a base path: one leading and one trailing
 // slash, and an empty or whitespace value collapses to "/".
 func TestNormalizeBasePath(t *testing.T) {

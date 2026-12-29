@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"path"
 	"strings"
 	"time"
 
@@ -62,9 +63,15 @@ func (s *WebServer) spaHandler() http.Handler {
 		}
 
 		// Try to serve the file
-		path := strings.TrimPrefix(r.URL.Path, "/")
-		f, err := distFS.Open(path)
+		filePath := strings.TrimPrefix(r.URL.Path, "/")
+		f, err := distFS.Open(filePath)
 		if err != nil {
+			// A missing bundle file is a 404, not the SPA shell
+			if isStaticAssetPath(r.URL.Path) {
+				http.NotFound(w, r)
+
+				return
+			}
 			// File not found, serve index.html for SPA routing
 			indexData, indexErr := fs.ReadFile(distFS, "index.html")
 			if indexErr != nil {
@@ -306,12 +313,7 @@ func resolveBasePath(r *http.Request) string {
 // added: the frontend reads the base from <base> (src/basePath.ts), so the CSP stays
 // script-src 'self' without a nonce.
 func injectBasePath(htmlData []byte, r *http.Request) []byte {
-	base := normalizeBasePath(resolveBasePath(r))
-	if !conf.ValidBasePath(base) {
-		base = "/"
-	}
-
-	tag := fmt.Sprintf(`<base href="%s">`, html.EscapeString(base))
+	tag := fmt.Sprintf(`<base href="%s">`, html.EscapeString(requestBasePath(r)))
 
 	return bytes.Replace(htmlData, []byte("<head>"), []byte("<head>"+tag), 1)
 }
@@ -346,4 +348,48 @@ func validHostName(host string) bool {
 	}
 
 	return true
+}
+
+// isStaticAssetPath reports a request for a built file rather than an SPA route
+func isStaticAssetPath(requestPath string) bool {
+	if strings.HasPrefix(requestPath, "/assets/") {
+		return true
+	}
+
+	last := requestPath[strings.LastIndexByte(requestPath, '/')+1:]
+
+	switch strings.ToLower(path.Ext(last)) {
+	case ".js", ".mjs", ".css", ".map", ".svg", ".png", ".ico", ".woff", ".woff2", ".webmanifest":
+		return true
+	}
+
+	return false
+}
+
+// requestBasePath resolves the validated base path of the SPA for this request
+func requestBasePath(r *http.Request) string {
+	base := normalizeBasePath(resolveBasePath(r))
+	if !conf.ValidBasePath(base) {
+		return "/"
+	}
+
+	return base
+}
+
+// stripBasePath removes the base path prefix from a request path
+func stripBasePath(requestPath, base string) string {
+	prefix := strings.TrimSuffix(base, "/")
+	if prefix == "" {
+		return requestPath
+	}
+
+	switch {
+	case requestPath == prefix:
+		return "/"
+
+	case strings.HasPrefix(requestPath, prefix+"/"):
+		return strings.TrimPrefix(requestPath, prefix)
+	}
+
+	return requestPath
 }
