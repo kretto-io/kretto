@@ -335,11 +335,6 @@ func (s *WebServer) respondWithRedis(w http.ResponseWriter, r *http.Request, err
 	return false
 }
 
-func (rw *responceWriterWrapper) WriteHeader(code int) {
-	rw.statusCode = code
-	rw.ResponseWriter.WriteHeader(code)
-}
-
 // parsePositiveIntQuery reads an optional numeric query parameter. An empty value gives
 // defaultValue; a non-numeric or non-positive one is an error
 func parsePositiveIntQuery(r *http.Request, key string, defaultValue int) (int, error) {

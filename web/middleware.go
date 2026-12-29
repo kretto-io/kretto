@@ -20,7 +20,7 @@ import (
 	"github.com/kretto-io/kretto/internal/contracts"
 )
 
-type responceWriterWrapper struct {
+type responseWriterWrapper struct {
 	http.ResponseWriter
 	statusCode int
 }
@@ -85,7 +85,7 @@ func (s *WebServer) tracingMiddleware(next http.Handler) http.Handler {
 		)
 
 		// Wrap the writer to capture the response status
-		rww := &responceWriterWrapper{
+		rww := &responseWriterWrapper{
 			ResponseWriter: w,
 			statusCode:     http.StatusOK,
 		}
@@ -152,7 +152,7 @@ func (s *WebServer) loggingMiddleware(next http.Handler) http.Handler {
 
 		start := time.Now()
 
-		rww := &responceWriterWrapper{
+		rww := &responseWriterWrapper{
 			ResponseWriter: w,
 			statusCode:     http.StatusOK,
 		}
@@ -201,7 +201,7 @@ func (s *WebServer) metricsMiddleware(next http.Handler) http.Handler {
 
 		start := time.Now()
 
-		rww := &responceWriterWrapper{
+		rww := &responseWriterWrapper{
 			ResponseWriter: w,
 			statusCode:     http.StatusOK,
 		}
@@ -400,4 +400,9 @@ func (s *WebServer) applyIdentity(ctx context.Context, identity contracts.Identi
 	s.httpTracing.SetSpanAttributes(s.httpTracing.GetSpanFromContext(ctx),
 		attribute.String("auth.method", identity.Method),
 		attribute.String("auth.name", identity.Username))
+}
+
+func (rw *responseWriterWrapper) WriteHeader(code int) {
+	rw.statusCode = code
+	rw.ResponseWriter.WriteHeader(code)
 }

@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gorilla/mux"
@@ -283,4 +285,19 @@ func (s *WebServer) requeueWholeQueue(w http.ResponseWriter, r *http.Request, qu
 		Skipped:   contracts.NormalizeSkips(skipped),
 		Remaining: &remaining,
 	})
+}
+
+// queueMessagesLimit parses the `?limit=` of the messages route
+func queueMessagesLimit(raw string) (int64, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return contracts.QueueMessagesLimitDefault, nil
+	}
+
+	limit, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("limit must be an integer")
+	}
+
+	return contracts.NormalizeQueueMessagesLimit(limit)
 }
