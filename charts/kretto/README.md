@@ -155,8 +155,28 @@ ingress:
         - kretto.example.com
 ```
 
-If a reverse proxy rewrites the path prefix, `web.basePath` must match it — or send
-`X-Forwarded-Prefix`, which takes precedence and is validated by the same rule.
+For a sub-path deployment set `web.basePath` (e.g. `/kretto`) — or send `X-Forwarded-Prefix`,
+which takes precedence and is validated by the same rule. The reverse proxy may rewrite the
+prefix away or forward the path unchanged. With ingress-nginx:
+
+```yaml
+web:
+  basePath: /kretto
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+  hosts:
+    - host: kretto.example.com
+      paths:
+        - path: /kretto(/|$)(.*)
+          pathType: ImplementationSpecific
+```
+
+Without rewrite annotations the same sub-path works as a plain prefix route (`path: /kretto`,
+`pathType: Prefix`): the server strips the base path itself.
 
 ## Observability
 
