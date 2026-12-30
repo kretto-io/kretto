@@ -33,6 +33,7 @@ type webhookPruneOptions struct {
 	configs        []string
 	namespaces     []string
 	requireService bool
+	forceNamespace bool
 	keepEmpty      bool
 	output         string
 }
@@ -66,6 +67,7 @@ type webhookPruneResult struct {
 type admissionProbe struct {
 	clientset      kubernetes.Interface
 	requireService bool
+	force          bool
 
 	namespaces map[string]namespaceState
 	services   map[string]bool
@@ -111,6 +113,7 @@ func newWebhookPruneCmd(root *rootOptions) *cobra.Command {
 	cmd.Flags().StringSliceVar(&opts.configs, "config", []string{webhookcontroller.ValidatingWebhookConfigurationName, webhookcontroller.MutatingWebhookConfigurationName}, "webhook configuration name to inspect (repeatable)")
 	cmd.Flags().StringSliceVar(&opts.namespaces, "only-namespace", nil, "touch only entries whose clientConfig.service.namespace is in this list (repeatable)")
 	cmd.Flags().BoolVar(&opts.requireService, "require-service", false, "treat entries whose Service is missing as orphans too (namespace still exists)")
+	cmd.Flags().BoolVar(&opts.forceNamespace, "force-namespace", false, "treat every entry of the namespaces selected by --only-namespace as an orphan, even when the namespace is alive")
 	cmd.Flags().BoolVar(&opts.keepEmpty, "keep-empty", false, "do not delete a configuration whose last entry was removed")
 	cmd.Flags().StringVarP(&opts.output, "output", "o", "text", "output format: text|json|yaml")
 
@@ -133,6 +136,19 @@ func runWebhookPrune(ctx context.Context, root *rootOptions, opts *webhookPruneO
 		return fmt.Errorf("clientset: %w", err)
 	}
 
+	if err := pruneWebhooks(ctx, clientset, opts); err != nil {
+		return err
+	}
+
+	if !opts.apply {
+		fmt.Fprintln(os.Stderr, "dry-run: nothing changes; rerun with --apply to remove the entries above")
+	}
+
+	return nil
+}
+
+// pruneWebhooks prints the plan and, when apply is set, edits the webhook configurations
+func pruneWebhooks(ctx context.Context, clientset kubernetes.Interface, opts *webhookPruneOptions) error {
 	plans, err := planWebhookPrune(ctx, clientset, opts)
 	if err != nil {
 		return err
@@ -143,8 +159,6 @@ func runWebhookPrune(ctx context.Context, root *rootOptions, opts *webhookPruneO
 	}
 
 	if !opts.apply {
-		fmt.Fprintln(os.Stderr, "dry-run: nothing changes; rerun with --apply to remove the entries above")
-
 		return nil
 	}
 
@@ -160,6 +174,10 @@ func (o *webhookPruneOptions) validate() error {
 		return fmt.Errorf("--config must name at least one webhook configuration")
 	}
 
+	if o.forceNamespace && len(o.namespaces) == 0 {
+		return fmt.Errorf("--force-namespace requires --only-namespace: the entries to remove are selected by namespace")
+	}
+
 	switch o.output {
 	case "text", "json", "yaml":
 
@@ -172,7 +190,7 @@ func (o *webhookPruneOptions) validate() error {
 
 // planWebhookPrune builds the cleanup plan without changing the cluster
 func planWebhookPrune(ctx context.Context, clientset kubernetes.Interface, opts *webhookPruneOptions) ([]webhookConfigPlan, error) {
-	probe := newAdmissionProbe(clientset, opts.requireService)
+	probe := newAdmissionProbe(clientset, opts.requireService, opts.forceNamespace)
 	plans := make([]webhookConfigPlan, 0, len(opts.configs))
 
 	for _, name := range opts.configs {
@@ -297,7 +315,7 @@ func collectOrphans[W any](ctx context.Context, probe *admissionProbe, items []W
 
 // applyWebhookPrune removes the orphans from every listed configuration
 func applyWebhookPrune(ctx context.Context, clientset kubernetes.Interface, opts *webhookPruneOptions) ([]webhookPruneResult, error) {
-	probe := newAdmissionProbe(clientset, opts.requireService)
+	probe := newAdmissionProbe(clientset, opts.requireService, opts.forceNamespace)
 	results := make([]webhookPruneResult, 0, len(opts.configs))
 
 	var errs []error
@@ -484,10 +502,11 @@ func splitWebhooks[W any](ctx context.Context, probe *admissionProbe, items []W,
 }
 
 // newAdmissionProbe creates a probe with empty caches
-func newAdmissionProbe(clientset kubernetes.Interface, requireService bool) *admissionProbe {
+func newAdmissionProbe(clientset kubernetes.Interface, requireService, force bool) *admissionProbe {
 	return &admissionProbe{
 		clientset:      clientset,
 		requireService: requireService,
+		force:          force,
 		namespaces:     make(map[string]namespaceState),
 		services:       make(map[string]bool),
 	}
@@ -501,6 +520,10 @@ func (p *admissionProbe) reason(ctx context.Context, svc *admissionregistrationv
 
 	if svc.Namespace == "" {
 		return "clientConfig.service.namespace is empty", nil
+	}
+
+	if p.force {
+		return fmt.Sprintf("namespace %q is selected for removal", svc.Namespace), nil
 	}
 
 	state, err := p.namespace(ctx, svc.Namespace)
