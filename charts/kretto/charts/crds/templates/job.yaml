@@ -26,35 +26,11 @@ spec:
       - name: crd-upgrade
         image: {{ include "crds.image" . }}
         imagePullPolicy: {{ .Values.upgradeJob.image.pullPolicy }}
-        command:
-          - /bin/bash
-          - -c
-          - |
-            set -e
-
-            echo "Starting CRDs upgrade..."
-            echo "Available CRD files:"
-            ls -la /crds/
-            echo "------------------------"
-
-            # Apply all CRD files from the crds directory
-            for crd_file in /crds/*.yaml; do
-              if [ -f "$crd_file" ]; then
-                filename=$(basename "$crd_file")
-                echo "Applying CRD: $filename"
-                kubectl apply -f "$crd_file"
-                echo "✓ $filename applied successfully"
-              else
-                echo "No CRD files found in /crds/"
-              fi
-            done
-
-            echo "------------------------"
-            echo "All CRDs upgraded successfully"
-
-            echo ""
-            echo "Current CRDs:"
-            kubectl get crd | grep kretto.io || echo "No kretto.io CRDs found"
+        # The image entrypoint is /bin/kubectl: the hook only needs the apply of the mounted files.
+        args:
+          - apply
+          - -f
+          - /crds/
         volumeMounts:
         - name: crds
           mountPath: /crds

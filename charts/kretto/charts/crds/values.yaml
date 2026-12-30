@@ -5,11 +5,11 @@ upgradeJob:
   enabled: true
   ttlSecondsAfterFinished: 60
   image:
-    registry: docker.io
-    repository: bitnami/kubectl
-    # bitnami/kubectl publishes no semver tags; the multi-arch digest is pinned below instead.
-    tag: ""
-    digest: "sha256:9b58231669c7c371ecd976626a61d72ae7e46326f30932e8934a087f5f26fbd8"
+    registry: registry.k8s.io
+    repository: kubectl
+    # Official kubectl image (distroless, kubectl only); tags are the Kubernetes release (vX.Y.Z).
+    tag: "v1.37.4"
+    digest: ""
     pullPolicy: IfNotPresent
   resources:
     limits:

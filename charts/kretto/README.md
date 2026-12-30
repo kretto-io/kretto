@@ -25,7 +25,7 @@ by the application at startup, not by the chart.
 
 | Value | Default | Purpose |
 |---|---|---|
-| `image.registry` / `image.repository` / `image.tag` | `ghcr.io` / `kretto-io/kretto` / `v0.31.9` | image and immutable release tag |
+| `image.registry` / `image.repository` / `image.tag` | `ghcr.io` / `kretto-io/kretto` / `v0.31.10` | image and immutable release tag |
 | `leaderElection.enabled` / `.id` | `true` / `kretto-leader` | single active pod |
 | `strategy.type` | `Recreate` | `RollingUpdate` hangs while the old pod holds the lease |
 | `resources.limits.memory` / `.requests.memory` | `64Mi` / `16Mi` | the operator idles at ~63 MB RSS |
@@ -208,8 +208,8 @@ Metrics are served on `metrics.port` (`METRICS_PORT`); histograms are native onl
 - `certManager` — a `cert-manager.io/v1` Certificate: `certManager.issuerName` is required;
   `issuerKind`, `duration`, `renewBefore`, `certificateName` are optional.
 
-`webhook.cleanup.image` (kubectl, pinned by digest) and `webhook.cleanup.resources` configure the
-post-delete hook described in [Uninstall](#uninstall).
+`webhook.cleanup.image` (`kretto-io/krettoctl`, the chart `appVersion` by default) and
+`webhook.cleanup.resources` configure the post-delete hook described in [Uninstall](#uninstall).
 
 ## Pod placement and security
 
@@ -254,16 +254,16 @@ For Actions owned by a separate release use `charts/kretto-action`. Native sidec
 ## CRDs
 
 CRDs come from the bundled `crds` subchart (`crds.enabled: true`). The subchart installs them from
-its `crds/` directory and re-applies them on every install/upgrade/rollback with a hook Job
-(`crds.upgradeJob.enabled: true`, `crds.upgradeJob.image`, `crds.upgradeJob.resources`). With
-`crds.enabled: false` neither the CRDs nor the hook Job are rendered — the cluster must have them
-already.
+its `crds/` directory and re-applies them on every install/upgrade/rollback with a hook Job that runs
+`kubectl apply` (`registry.k8s.io/kubectl` by default: `crds.upgradeJob.enabled: true`,
+`crds.upgradeJob.image`, `crds.upgradeJob.resources`). With `crds.enabled: false` neither the CRDs
+nor the hook Job are rendered — the cluster must have them already.
 
 ## Uninstall
 
-A `post-delete` hook Job removes the webhook entries that point at this release and clears
-finalizers on Jobs/CronJobs labelled `owner=kretto`:
-the operator creates them at runtime, so without this step the namespace could stay stuck in
+A `post-delete` hook Job runs `krettoctl cleanup` from `webhook.cleanup.image`: it removes the webhook
+entries that point at this release and clears finalizers on Jobs/CronJobs labelled `owner=kretto`.
+The operator creates those objects at runtime, so without this step the namespace could stay stuck in
 `Terminating`. The hook clears **all** finalizers on those objects, not only kretto's own.
 
 ## More
