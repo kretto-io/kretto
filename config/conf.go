@@ -291,13 +291,9 @@ var Config *Configuration
 // InitConfig initializes the global configuration.
 func InitConfig() error {
 	var err error
-
 	Config, err = loadConfig()
-	if err != nil {
-		return fmt.Errorf("config init: %w", err)
-	}
 
-	return nil
+	return err
 }
 
 func loadConfig() (*Configuration, error) {
