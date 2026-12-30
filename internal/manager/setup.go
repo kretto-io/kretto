@@ -89,7 +89,7 @@ var healthComponentsName = []string{health.ComponentDispatcher, health.Component
 // SetupManager creates and configures the controller-runtime manager
 func SetupManager(ctx context.Context, opts SetupOptions, tracingService *observability.TracingService, logMgr *log.Manager) (*SetupMgr, error) {
 	if opts.EventHub == nil {
-		return nil, fmt.Errorf("setup manager: event hub is not provided")
+		return nil, fmt.Errorf("event hub is not provided")
 	}
 
 	scheme := runtime.NewScheme()
