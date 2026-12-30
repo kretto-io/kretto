@@ -16,9 +16,9 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system/observability"
 )
 
 const k8sComponentName = "k8s_client"

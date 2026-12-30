@@ -17,15 +17,15 @@ import (
 	"k8s.io/client-go/kubernetes/fake"
 	"k8s.io/utils/ptr"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	statusengine "github.com/kretto-io/kretto/internal/statusengine"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	statusengine "kretto/internal/statusengine"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	testutil_observability "kretto/internal/testutil/observability"
+	kube "kretto/kubernetes"
+	"kretto/system/files"
+	"kretto/system/observability"
 )
 
 // Which status transition scenarios are tested:

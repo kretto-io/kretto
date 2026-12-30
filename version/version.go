@@ -13,6 +13,6 @@ var (
 	// ProductName is the product name of the artifact. It is also the default name of the k8s
 	// objects (Deployment/Service) when the deployment sets no --instance-name/INSTANCE_NAME.
 	// It is overridden at build time, like the other fields:
-	//   -ldflags "-X github.com/kretto-io/kretto/version.ProductName=kretto"
+	//   -ldflags "-X kretto/version.ProductName=kretto"
 	ProductName = "kretto"
 )

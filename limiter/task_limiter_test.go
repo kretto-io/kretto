@@ -13,12 +13,12 @@ import (
 	"k8s.io/client-go/kubernetes/fake"
 	"k8s.io/utils/ptr"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutilk8s "github.com/kretto-io/kretto/internal/testutil/k8s"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutilk8s "kretto/internal/testutil/k8s"
 )
 
 func setupLimiterTest(t *testing.T) (*Limiter, *fake.Clientset, *testutil.TestConfig, contracts.ActionProvider) {

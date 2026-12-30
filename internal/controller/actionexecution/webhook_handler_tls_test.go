@@ -14,9 +14,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/testutil"
 )
 
 // TestSendWebhook_WithTLSFromSecret checks webhook delivery to an HTTPS endpoint

@@ -12,7 +12,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
 
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/testutil"
 )
 
 // Compile-time check: Provider implements the Secret subscriber contract

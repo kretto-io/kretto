@@ -10,10 +10,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	redisclient "kretto/redis"
+	"kretto/system/observability"
 )
 
 type TestRedis struct {

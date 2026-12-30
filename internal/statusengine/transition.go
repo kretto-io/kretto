@@ -1,6 +1,6 @@
 package statusengine
 
-import "github.com/kretto-io/kretto/internal/contracts"
+import "kretto/internal/contracts"
 
 // Source is the observation source that proposed the status change
 type Source int

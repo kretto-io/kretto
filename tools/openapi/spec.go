@@ -3,8 +3,8 @@ package main
 import (
 	"encoding/json"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/contracts"
+	redisclient "kretto/redis"
 )
 
 const (

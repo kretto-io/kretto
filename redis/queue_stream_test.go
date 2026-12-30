@@ -13,11 +13,11 @@ import (
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_observability "kretto/internal/testutil/observability"
 )
 
 func setupStreamAdapterTest(t *testing.T) (contracts.QueueClient, *testutil.TestConfig, *redis.Client) {

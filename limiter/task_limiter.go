@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
-	k8s "github.com/kretto-io/kretto/kubernetes"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
+	k8s "kretto/kubernetes"
 )
 
 // Limiter manages concurrency limits for task execution by action types.

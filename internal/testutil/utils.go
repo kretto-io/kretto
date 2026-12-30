@@ -20,7 +20,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest"
 
-	"github.com/kretto-io/kretto/log"
+	"kretto/log"
 )
 
 // GenerateTestCertificates creates valid test certificates on the fly

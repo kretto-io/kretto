@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/system/secrets"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/system/secrets"
 )
 
 // Compile-time check: the current production implementation of the delivery credentials source is the Secret registry

@@ -3,7 +3,7 @@ package log
 import (
 	"context"
 	"encoding/json"
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 	"os"
 
 	"go.opentelemetry.io/otel/trace"

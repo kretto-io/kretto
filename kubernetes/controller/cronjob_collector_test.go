@@ -18,9 +18,9 @@ import (
 	k8stesting "k8s.io/client-go/testing"
 	"k8s.io/utils/ptr"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
 )
 
 // newCollectorTestCronJob creates a kretto CronJob (owner=kretto) for the collector check.

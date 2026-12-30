@@ -14,10 +14,10 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/ptr"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	kube "kretto/kubernetes"
+	"kretto/log"
 )
 
 // mockPublisher accumulates published events for verification.

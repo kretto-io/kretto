@@ -19,10 +19,10 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"sigs.k8s.io/yaml"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/cronjobimport"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/actionrules"
+	"kretto/internal/cronjobimport"
+	kube "kretto/kubernetes"
 )
 
 // Operator labels

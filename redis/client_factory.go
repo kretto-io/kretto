@@ -7,8 +7,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/redis/go-redis/v9/maintnotifications"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/version"
+	conf "kretto/config"
+	"kretto/version"
 )
 
 // buildRedisClient creates a Redis client for a single node

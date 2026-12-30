@@ -18,14 +18,14 @@ import (
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/util/workqueue"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	statusengine "github.com/kretto-io/kretto/internal/statusengine"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system"
-	"github.com/kretto-io/kretto/system/durationfmt"
-	"github.com/kretto-io/kretto/system/observability"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	"kretto/internal/contracts"
+	statusengine "kretto/internal/statusengine"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system"
+	"kretto/system/durationfmt"
+	"kretto/system/observability"
+	"kretto/system/ttlmap"
 )
 
 const (

@@ -14,11 +14,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	kube "kretto/kubernetes"
+	"kretto/system/ttlmap"
 )
 
 // TestJobDurationCollector_Collect_WithRunningJobs checks that the collector gathers metrics from k8s

@@ -11,8 +11,8 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	k8s_errors "k8s.io/apimachinery/pkg/api/errors"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/contracts"
+	redisclient "kretto/redis"
 )
 
 // docgent:audience external

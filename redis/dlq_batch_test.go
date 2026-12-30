@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 // TestListQueueAdapter_ProcessDLQBatches: the DLQ has more than one batch — the pass must go through it all

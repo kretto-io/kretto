@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
 )
 
 // TestConfig manages test configuration setup and cleanup

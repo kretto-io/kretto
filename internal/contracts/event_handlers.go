@@ -1,7 +1,7 @@
 package contracts
 
 import (
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
+	actiondiff "kretto/internal/actiondiff"
 )
 
 type JobEventHandler interface {

@@ -11,11 +11,11 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/admission"
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	conf "kretto/config"
+	"kretto/internal/actionrules"
+	"kretto/internal/admission"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
 )
 
 const (

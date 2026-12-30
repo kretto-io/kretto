@@ -11,7 +11,7 @@ import (
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 	k8stesting "k8s.io/client-go/testing"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // newRBACFakeClientset creates a fake client that answers self-reviews as if

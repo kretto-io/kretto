@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 const (

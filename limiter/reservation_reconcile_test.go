@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
 )
 
 // TestLimiter_AcquirePending_Fresh — fresh only for a pending reservation created by this call.

@@ -13,7 +13,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // testPasswordHash — the bcrypt hash of the "password" password (cost 4), as in the Secret source tests

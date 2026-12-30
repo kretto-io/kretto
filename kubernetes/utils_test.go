@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
 )
 
 // TestSanitizeLabelValue_ValidShortUnchanged checks that a short valid label value is unchanged.

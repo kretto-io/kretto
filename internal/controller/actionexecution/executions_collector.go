@@ -6,9 +6,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	conf "github.com/kretto-io/kretto/config"
-	kubecontroller "github.com/kretto-io/kretto/kubernetes/controller"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	kubecontroller "kretto/kubernetes/controller"
+	"kretto/log"
 )
 
 const executionsCollectorComponentName = "ae_executions_collector"

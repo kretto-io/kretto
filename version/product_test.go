@@ -13,7 +13,7 @@ import (
 // TestProductName_Contract pins the product name of the artifact: it is also the default name of k8s objects
 // (config.DefaultInstanceName) and the telemetry identity (tracing service.name, pyroscope
 // application name, redis CLIENT SETNAME, the FlagSet name). Overridden at build time via
-// -X github.com/kretto-io/kretto/version.ProductName=..., so the default value is checked.
+// -X kretto/version.ProductName=..., so the default value is checked.
 //
 // Route: version.ProductName -> config.DefaultInstanceName / observability / redis
 func TestProductName_Contract(t *testing.T) {

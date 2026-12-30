@@ -17,15 +17,15 @@ import (
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/limiter"
-	"github.com/kretto-io/kretto/system/hotvalue"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	testutil_observability "kretto/internal/testutil/observability"
+	kube "kretto/kubernetes"
+	"kretto/limiter"
+	"kretto/system/hotvalue"
 )
 
 func setupValidatingWebhookTest(t *testing.T) (*validatingAdmissionWebhook, *fake.Clientset) {

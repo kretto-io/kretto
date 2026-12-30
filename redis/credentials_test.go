@@ -10,9 +10,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/secrets"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	"kretto/system/secrets"
 )
 
 const testCredentialsNamespace = "test-namespace"

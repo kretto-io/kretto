@@ -5,8 +5,8 @@ import (
 	"encoding/base64"
 	"time"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	"kretto/internal/contracts"
+	"kretto/system/ttlmap"
 )
 
 const (

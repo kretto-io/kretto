@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/kretto-io/kretto/version"
+	"kretto/version"
 )
 
 // newVersionCmd assembles the "version" command

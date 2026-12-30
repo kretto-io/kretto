@@ -7,8 +7,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	"kretto/log"
 )
 
 // MiniredisEnv is a test Redis environment based on miniredis.

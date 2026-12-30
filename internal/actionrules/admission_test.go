@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
 )
 
 // TestDecideAdmission_Policy — the single place describing the job admission rule.

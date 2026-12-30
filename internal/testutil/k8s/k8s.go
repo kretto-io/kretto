@@ -17,11 +17,11 @@ import (
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/util/workqueue"
 
-	kube "github.com/kretto-io/kretto/kubernetes"
+	kube "kretto/kubernetes"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
+	conf "kretto/config"
+	"kretto/internal/contracts"
 )
 
 type TestK8s struct {

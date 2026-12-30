@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
 )
 
 // TestWebServer_API_TrailingSlash checks that a trailing "/" in an API path does not change the route:

@@ -3,7 +3,7 @@ package k8s
 import (
 	corev1 "k8s.io/api/core/v1"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 const (

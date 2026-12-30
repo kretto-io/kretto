@@ -25,13 +25,13 @@ import (
 	"k8s.io/client-go/util/retry"
 	"k8s.io/client-go/util/workqueue"
 
-	conf "github.com/kretto-io/kretto/config"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system"
-	"github.com/kretto-io/kretto/system/certificates"
-	"github.com/kretto-io/kretto/system/health"
-	"github.com/kretto-io/kretto/system/lifecycle"
+	conf "kretto/config"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system"
+	"kretto/system/certificates"
+	"kretto/system/health"
+	"kretto/system/lifecycle"
 )
 
 const webhookComponentName = "k8s_controller_webhook"

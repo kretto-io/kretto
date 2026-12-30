@@ -8,8 +8,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
-	conf "github.com/kretto-io/kretto/config"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	conf "kretto/config"
+	kube "kretto/kubernetes"
 )
 
 // clientsetSnapshot — a ResourceSnapshot over a fake clientset: serves what is in the tracker,

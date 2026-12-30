@@ -15,12 +15,12 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	webhookcontroller "github.com/kretto-io/kretto/internal/controller/webhook"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	webhookcontroller "kretto/internal/controller/webhook"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system/observability"
 )
 
 const (

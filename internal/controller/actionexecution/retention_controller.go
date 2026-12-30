@@ -10,9 +10,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/log"
+	"kretto/system/ttlmap"
 )
 
 const (

@@ -14,9 +14,9 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/hotvalue"
+	"kretto/log"
+	"kretto/system/files"
+	"kretto/system/hotvalue"
 )
 
 // FileProvider holds a typed Secret snapshot assembled from a directory of files.

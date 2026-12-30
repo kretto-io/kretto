@@ -11,8 +11,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	ctrlmetrics "sigs.k8s.io/controller-runtime/pkg/metrics"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/version"
+	conf "kretto/config"
+	"kretto/version"
 )
 
 const (

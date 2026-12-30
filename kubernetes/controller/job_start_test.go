@@ -14,12 +14,12 @@ import (
 	"k8s.io/client-go/kubernetes/fake"
 	"k8s.io/client-go/util/workqueue"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	statusengine "github.com/kretto-io/kretto/internal/statusengine"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	statusengine "kretto/internal/statusengine"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	kube "kretto/kubernetes"
 )
 
 // recordingPublisher records the canonical events published by the engine.

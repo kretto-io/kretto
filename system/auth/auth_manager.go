@@ -14,9 +14,9 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/client-go/kubernetes"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/secrets"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system/secrets"
 )
 
 const (

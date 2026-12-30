@@ -11,7 +11,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // p2AuthSecret — a Secret with the working pair admin/password (bcrypt cost 12, as in auth_test).

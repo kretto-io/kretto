@@ -17,12 +17,12 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	internalmanager "github.com/kretto-io/kretto/internal/manager"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/observability"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	internalmanager "kretto/internal/manager"
+	"kretto/internal/testutil"
+	"kretto/system/observability"
 )
 
 // countingReader counts direct reads: replay must read through APIReader (bypassing the cache),

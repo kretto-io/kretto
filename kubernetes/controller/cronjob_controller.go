@@ -25,14 +25,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/health"
-	"github.com/kretto-io/kretto/system/lifecycle"
-	"github.com/kretto-io/kretto/system/observability"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system/health"
+	"kretto/system/lifecycle"
+	"kretto/system/observability"
 )
 
 const (

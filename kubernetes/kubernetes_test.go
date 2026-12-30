@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // TestParseK8sMinorVersion checks extracting the minor version from the cluster version string.

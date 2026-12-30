@@ -13,8 +13,8 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
 )
 
 // Global TTL defaults used by the TTL configuration tests: an Action that did not set a TTL

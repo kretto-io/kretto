@@ -15,8 +15,8 @@ import (
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/testutil"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/testutil"
 )
 
 const deleteTestNamespace = "dispatcher-test"

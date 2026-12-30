@@ -1,7 +1,7 @@
 package actionrules
 
 import (
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
 	"strings"
 	"testing"
 

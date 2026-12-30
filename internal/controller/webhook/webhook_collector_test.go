@@ -17,7 +17,7 @@ import (
 	"k8s.io/client-go/kubernetes/fake"
 	k8stesting "k8s.io/client-go/testing"
 
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/testutil"
 )
 
 // newWebhookCollectorTest creates a webhook metrics collector on top of a fake clientset.

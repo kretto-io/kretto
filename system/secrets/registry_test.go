@@ -11,7 +11,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
 
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/testutil"
 )
 
 func newTestRegistry(t *testing.T, clientset *fake.Clientset, opts ...ProviderOption) *Registry[*testCreds] {

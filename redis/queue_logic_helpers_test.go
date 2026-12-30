@@ -16,8 +16,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/contracts"
+	redisclient "kretto/redis"
 )
 
 // settleReplication gives replicas time to apply the latest writes.

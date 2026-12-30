@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
 )
 
 // TestWebServer_UpdateQueueMessage checks PUT /api/v1/queue/{type}/messages/{id}

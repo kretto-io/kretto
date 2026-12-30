@@ -18,8 +18,8 @@ import (
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	actionv1 "kretto/api/actions/v1alpha1"
+	kube "kretto/kubernetes"
 )
 
 // newDynamicFake creates a fake dynamic client with the Action scheme registered.

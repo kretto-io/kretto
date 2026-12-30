@@ -10,9 +10,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	"kretto/system/observability"
 )
 
 // newSidecarObservingPod creates a pod with a native sidecar for the observeSidecars check.

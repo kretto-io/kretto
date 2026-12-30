@@ -10,7 +10,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	statusengine "github.com/kretto-io/kretto/internal/statusengine"
+	statusengine "kretto/internal/statusengine"
 )
 
 // TestKubernetesController_GetJobReason checks serving the status reason for the Job API:

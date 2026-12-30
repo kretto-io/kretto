@@ -7,8 +7,8 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/durationfmt"
+	"kretto/log"
+	"kretto/system/durationfmt"
 )
 
 type LoggingHook struct {

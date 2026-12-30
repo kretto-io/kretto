@@ -1,7 +1,7 @@
 package controller
 
 import (
-	kube "github.com/kretto-io/kretto/kubernetes"
+	kube "kretto/kubernetes"
 
 	"github.com/prometheus/client_golang/prometheus"
 	batchv1 "k8s.io/api/batch/v1"

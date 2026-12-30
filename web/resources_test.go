@@ -12,9 +12,9 @@ import (
 	k8s_errors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
 )
 
 // TestWebServer_RunCronJob_Success checks POST /api/v1/cronjobs/{name}/run:

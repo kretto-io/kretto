@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 	admissionregistrationv1 "k8s.io/api/admissionregistration/v1"
 
-	conf "github.com/kretto-io/kretto/config"
-	webhookcontroller "github.com/kretto-io/kretto/internal/controller/webhook"
-	"github.com/kretto-io/kretto/internal/testutil"
+	conf "kretto/config"
+	webhookcontroller "kretto/internal/controller/webhook"
+	"kretto/internal/testutil"
 )
 
 // actionWebhookEntries returns registry entries intercepting operation op

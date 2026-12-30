@@ -17,7 +17,7 @@ import (
 	"k8s.io/client-go/util/retry"
 	"sigs.k8s.io/yaml"
 
-	webhookcontroller "github.com/kretto-io/kretto/internal/controller/webhook"
+	webhookcontroller "kretto/internal/controller/webhook"
 )
 
 type webhookConfigKind string

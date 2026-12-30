@@ -8,8 +8,8 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/system/files"
+	conf "kretto/config"
+	"kretto/system/files"
 )
 
 // Manager owns the logger lifecycle

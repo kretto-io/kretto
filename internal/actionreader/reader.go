@@ -6,10 +6,10 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
+	"kretto/log"
 )
 
 // Reader is the Action read model on top of the manager client

@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/testutil"
 )
 
 // TestValidateRedisTLSCertKeyPair checks that the mTLS certificate is set as a pair

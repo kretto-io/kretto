@@ -10,9 +10,9 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
 )
 
 type stubActions struct {

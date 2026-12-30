@@ -12,8 +12,8 @@ import (
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/log"
+	"kretto/system/observability"
 )
 
 const (

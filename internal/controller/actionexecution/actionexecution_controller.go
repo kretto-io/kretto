@@ -23,12 +23,12 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/source"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	aestatus "github.com/kretto-io/kretto/internal/actionexecutionstatus"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/certificates"
-	"github.com/kretto-io/kretto/system/observability"
+	actionv1 "kretto/api/actions/v1alpha1"
+	aestatus "kretto/internal/actionexecutionstatus"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system/certificates"
+	"kretto/system/observability"
 )
 
 const (

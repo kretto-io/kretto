@@ -12,8 +12,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 
-	"github.com/kretto-io/kretto/internal/actionrules"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	"kretto/internal/actionrules"
+	kube "kretto/kubernetes"
 )
 
 // validCronJob returns a minimally valid CronJob for tests.

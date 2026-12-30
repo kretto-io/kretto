@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/testutil"
 )
 
 // TestHub_CheckHealth_Concurrent — ready is read by the health handler in parallel with the bus work.

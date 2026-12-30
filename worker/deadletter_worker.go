@@ -8,12 +8,12 @@ import (
 
 	"go.opentelemetry.io/otel/attribute"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system"
-	"github.com/kretto-io/kretto/system/health"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/contracts"
+	"kretto/log"
+	redisclient "kretto/redis"
+	"kretto/system"
+	"kretto/system/health"
+	"kretto/system/observability"
 )
 
 // WorkerDeadLetterComponentName is name of goroutine for worker of DLQ

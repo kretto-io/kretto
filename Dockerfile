@@ -48,9 +48,9 @@ RUN CGO_ENABLED=0 GOOS="${TARGETOS:-$(go env GOOS)}" GOARCH="${TARGETARCH:-$(go 
     -buildvcs=false \
     -tags "${BUILD_TAGS}" \
     -ldflags="-s -w \
-              -X 'github.com/kretto-io/kretto/version.Release=${CI_COMMIT_TAG}' \
-              -X 'github.com/kretto-io/kretto/version.Commit=${GIT_COMMIT}' \
-              -X 'github.com/kretto-io/kretto/version.BuildTime=${BUILD_TIME}'" \
+              -X 'kretto/version.Release=${CI_COMMIT_TAG}' \
+              -X 'kretto/version.Commit=${GIT_COMMIT}' \
+              -X 'kretto/version.BuildTime=${BUILD_TIME}'" \
     -o kretto \
     .
 

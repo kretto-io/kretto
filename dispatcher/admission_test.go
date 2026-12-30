@@ -15,12 +15,12 @@ import (
 	k8stesting "k8s.io/client-go/testing"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	"github.com/kretto-io/kretto/system/observability"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_observability "kretto/internal/testutil/observability"
+	"kretto/system/observability"
 )
 
 // setupAdmissionDispatcher builds the provider for admission checks: a CRD fake client

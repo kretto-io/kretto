@@ -14,8 +14,8 @@ import (
 	k8s_errors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
 )
 
 // TestWebServer_CreateJob_EmptyID checks that POST /api/v1/jobs

@@ -6,9 +6,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	actiondiff "kretto/internal/actiondiff"
 )
 
 // HandleActionEvent handles Action change events for ActionExecution processing

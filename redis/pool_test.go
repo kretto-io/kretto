@@ -12,7 +12,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // TestApplyRedisPoolOptions_AlwaysHonorsContextDeadlines pins the deadline invariant: the client

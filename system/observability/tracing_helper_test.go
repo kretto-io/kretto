@@ -3,8 +3,8 @@ package observability
 import (
 	"context"
 	"errors"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/files"
+	"kretto/internal/testutil"
+	"kretto/system/files"
 	"testing"
 	"time"
 

@@ -7,10 +7,10 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	k8s "github.com/kretto-io/kretto/kubernetes"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/actionrules"
+	k8s "kretto/kubernetes"
 )
 
 // specDrift describes one mismatch of a mutable Job spec field against the Action reference

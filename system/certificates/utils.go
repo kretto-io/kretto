@@ -4,7 +4,7 @@ import (
 	"crypto/tls"
 	"path/filepath"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // GetCAFileForWebhook returns the CA file path of the webhook certificate

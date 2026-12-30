@@ -15,9 +15,9 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/testutil"
-	kubecontroller "github.com/kretto-io/kretto/kubernetes/controller"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/testutil"
+	kubecontroller "kretto/kubernetes/controller"
 )
 
 // TestExecutionsCollector_RegisterEmitsMetric — guard: the collector must register

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/version"
+	"kretto/version"
 )
 
 // TestNewVersionCmd checks the version command: structure and version output.

@@ -7,7 +7,7 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"github.com/kretto-io/kretto/version"
+	"kretto/version"
 )
 
 // rootOptions are the shared flags

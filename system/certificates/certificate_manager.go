@@ -14,11 +14,11 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/util/cert"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/secrets"
-	"github.com/kretto-io/kretto/system/tlsconfig"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system/files"
+	"kretto/system/secrets"
+	"kretto/system/tlsconfig"
 )
 
 const (

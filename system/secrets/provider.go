@@ -8,8 +8,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/hotvalue"
+	"kretto/log"
+	"kretto/system/hotvalue"
 )
 
 const (

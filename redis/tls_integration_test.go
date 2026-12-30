@@ -9,11 +9,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutilredis "github.com/kretto-io/kretto/internal/testutil/redis"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutilredis "kretto/internal/testutil/redis"
+	redisclient "kretto/redis"
+	"kretto/system/observability"
 )
 
 // setupTLSRedisClient creates a RedisClient connected to TLS Redis and waits for Ping.

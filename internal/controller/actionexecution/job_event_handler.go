@@ -14,14 +14,14 @@ import (
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	aestatus "github.com/kretto-io/kretto/internal/actionexecutionstatus"
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/observability"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	aestatus "kretto/internal/actionexecutionstatus"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system/observability"
+	"kretto/system/ttlmap"
 )
 
 const (

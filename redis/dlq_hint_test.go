@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
+	conf "kretto/config"
+	"kretto/internal/contracts"
 )
 
 // withHintTTL enables DLQ hints for the test duration (in the test config the TTL defaults to 0)

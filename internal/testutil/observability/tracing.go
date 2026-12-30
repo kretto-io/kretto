@@ -1,8 +1,8 @@
 package testutil_observability
 
 import (
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/testutil"
+	"kretto/system/observability"
 	"testing"
 )
 

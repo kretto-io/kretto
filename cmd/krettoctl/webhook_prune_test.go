@@ -20,7 +20,7 @@ import (
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 	k8stesting "k8s.io/client-go/testing"
 
-	webhookcontroller "github.com/kretto-io/kretto/internal/controller/webhook"
+	webhookcontroller "kretto/internal/controller/webhook"
 )
 
 const (

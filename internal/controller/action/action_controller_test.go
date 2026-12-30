@@ -17,13 +17,13 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/hub"
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/health"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/hub"
+	actiondiff "kretto/internal/actiondiff"
+	"kretto/internal/testutil"
+	"kretto/log"
+	"kretto/system/health"
 )
 
 // TestSubscriber - implements the ActionEventHandler interface

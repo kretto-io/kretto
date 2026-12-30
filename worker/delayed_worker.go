@@ -9,11 +9,11 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/kretto-io/kretto/log"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system"
-	"github.com/kretto-io/kretto/system/health"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/log"
+	redisclient "kretto/redis"
+	"kretto/system"
+	"kretto/system/health"
+	"kretto/system/observability"
 )
 
 const WorkerDelayedComponentName string = "worker_delayed_queue"

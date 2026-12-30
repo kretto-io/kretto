@@ -10,8 +10,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	"kretto/log"
 )
 
 // operatorOwnerResolver computes the operator OwnerReference for the created objects

@@ -9,10 +9,10 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/durationfmt"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system/durationfmt"
 )
 
 // Publisher publishes canonical events (implemented by hub.Hub)

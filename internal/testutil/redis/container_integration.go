@@ -15,11 +15,11 @@ import (
 	"github.com/testcontainers/testcontainers-go/wait"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	redisclient "kretto/redis"
+	"kretto/system/observability"
 )
 
 // StartControlledRedis starts Redis on a FIXED host port: the address does not change across

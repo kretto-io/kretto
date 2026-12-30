@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/zap"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	"kretto/log"
 )
 
 // accessLogEntry is one access log line: level, message and the structured fields.

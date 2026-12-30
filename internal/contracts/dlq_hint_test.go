@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
+	"kretto/api/actions/v1alpha1"
 )
 
 // TestHintRecoverable_Policy pins the DLQ reason classification for the poll API:

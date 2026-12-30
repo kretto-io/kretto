@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/system/ratelimit"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/system/ratelimit"
 )
 
 func (s *WebServer) sessionTokenFromRequest(r *http.Request) string {

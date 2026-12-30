@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutilredis "github.com/kretto-io/kretto/internal/testutil/redis"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/testutil"
+	testutilredis "kretto/internal/testutil/redis"
+	redisclient "kretto/redis"
 )
 
 // testutilredis.StartControlledRedis / testutilredis.NewRedisClientOnAddr — shared helpers:

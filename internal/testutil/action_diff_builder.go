@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
+	actiondiff "kretto/internal/actiondiff"
 )
 
 // ActionDiffBuilder builds an ActionCRDDiff through JSON serialization to work around the

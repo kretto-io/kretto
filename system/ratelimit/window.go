@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kretto-io/kretto/system/ttlmap"
+	"kretto/system/ttlmap"
 )
 
 // windowStore counts failures inside a sliding window

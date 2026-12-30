@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutilobservability "github.com/kretto-io/kretto/internal/testutil/observability"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutilobservability "kretto/internal/testutil/observability"
+	"kretto/system/observability"
 )
 
 // redisOtelMetricPrefixes — family prefixes of the official go-redis metrics

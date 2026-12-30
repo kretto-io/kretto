@@ -15,15 +15,15 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	webhookcontroller "github.com/kretto-io/kretto/internal/controller/webhook"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/limiter"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/hotvalue"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	webhookcontroller "kretto/internal/controller/webhook"
+	kube "kretto/kubernetes"
+	"kretto/limiter"
+	"kretto/log"
+	"kretto/system/hotvalue"
+	"kretto/system/observability"
 )
 
 const (

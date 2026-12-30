@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/tlsconfig"
+	"kretto/internal/testutil"
+	"kretto/system/files"
+	"kretto/system/tlsconfig"
 )
 
 // writeMaterialFiles creates ca.crt/tls.crt/tls.key in a temp directory and returns the paths

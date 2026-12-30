@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/contracts"
+	redisclient "kretto/redis"
 )
 
 // QueueBackend is what the dispatcher needs from the queue transport: the client lifecycle, the
