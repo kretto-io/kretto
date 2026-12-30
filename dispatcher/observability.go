@@ -5,16 +5,16 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kretto-io/kretto/hub"
-	actioncontroller "github.com/kretto-io/kretto/internal/controller/action"
-	"github.com/kretto-io/kretto/internal/controller/actionexecution"
-	webhookcontroller "github.com/kretto-io/kretto/internal/controller/webhook"
-	"github.com/kretto-io/kretto/kubernetes/controller"
-	"github.com/kretto-io/kretto/limiter"
-	"github.com/kretto-io/kretto/log"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/certificates"
-	"github.com/kretto-io/kretto/system/health"
+	"kretto/hub"
+	actioncontroller "kretto/internal/controller/action"
+	"kretto/internal/controller/actionexecution"
+	webhookcontroller "kretto/internal/controller/webhook"
+	"kretto/kubernetes/controller"
+	"kretto/limiter"
+	"kretto/log"
+	redisclient "kretto/redis"
+	"kretto/system/certificates"
+	"kretto/system/health"
 )
 
 // MetricsCollectors combines every metrics collector

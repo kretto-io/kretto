@@ -13,8 +13,8 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
 )
 
 // TestSendWebhook_WithBasicAuth checks webhook delivery with Basic Authentication.

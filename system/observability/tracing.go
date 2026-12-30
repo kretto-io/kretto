@@ -23,10 +23,10 @@ import (
 	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/grpc/credentials"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/version"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system/files"
+	"kretto/version"
 )
 
 const (

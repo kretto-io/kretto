@@ -7,8 +7,8 @@ import (
 	v1 "k8s.io/api/batch/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	"kretto/log"
 )
 
 const cronJobCollectorComponentName = "k8s_cronjob_metrics_collector"

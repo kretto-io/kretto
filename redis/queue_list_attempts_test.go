@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
+	conf "kretto/config"
+	"kretto/internal/contracts"
 )
 
 // listKeysForAttempts returns the main queue, attempts hash and DLQ keys

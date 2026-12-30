@@ -183,6 +183,9 @@ For a local demo without credentials: `--set web.auth.allowAnonymous=true`.
 - **Not CI/CD and not an event bus.** The caller contract is a task and an outcome; job definitions live
   in `Action`, not in the calling system.
 - **Not a FaaS/serverless platform.** No scale-to-zero, no autoscaling on invocations, no code upload.
+- **Not a Go library.** kretto is a service and a CLI (`krettoctl`), installed as a Helm chart and a
+  container image: the Go packages under this module path are the service implementation, not a
+  supported importable API.
 
 ## Where kretto fits
 

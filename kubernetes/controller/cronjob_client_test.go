@@ -12,8 +12,8 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	conf "github.com/kretto-io/kretto/config"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	conf "kretto/config"
+	kube "kretto/kubernetes"
 )
 
 // errCronJobClientNotImplemented — the collector does not need the other client.Client methods.

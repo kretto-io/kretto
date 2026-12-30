@@ -15,11 +15,11 @@ import (
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutilredis "github.com/kretto-io/kretto/internal/testutil/redis"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/api/actions/v1alpha1"
+	"kretto/internal/testutil"
+	testutilredis "kretto/internal/testutil/redis"
+	redisclient "kretto/redis"
+	"kretto/system/observability"
 )
 
 // processingGauge gathers the kretto_queue_processing_length metric from the given collector

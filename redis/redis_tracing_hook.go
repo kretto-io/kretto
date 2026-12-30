@@ -10,8 +10,8 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"go.opentelemetry.io/otel/trace"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/system/observability"
 )
 
 type TracingHook struct {

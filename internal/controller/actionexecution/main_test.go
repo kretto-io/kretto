@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/testutil"
 )
 
 // TestMain initializes the global conf.Config before the tests run.

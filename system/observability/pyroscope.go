@@ -9,9 +9,9 @@ import (
 	"github.com/grafana/pyroscope-go"
 	"go.uber.org/zap"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/version"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/version"
 )
 
 const observabilityProfilingComponentName = "observability_profiling_component"

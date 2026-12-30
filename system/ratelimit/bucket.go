@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"github.com/kretto-io/kretto/system/ttlmap"
+	"kretto/system/ttlmap"
 )
 
 // bucketStore holds the token buckets per key (client IP)

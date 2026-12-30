@@ -7,9 +7,9 @@ import (
 
 	"sigs.k8s.io/yaml"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/system/health"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/system/health"
 )
 
 // statusResponse is the /statuses answer: the health components plus the Redis state for the

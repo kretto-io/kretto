@@ -15,12 +15,12 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/util/workqueue"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system"
-	"github.com/kretto-io/kretto/system/auth"
-	"github.com/kretto-io/kretto/system/certificates"
-	"github.com/kretto-io/kretto/system/health"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system"
+	"kretto/system/auth"
+	"kretto/system/certificates"
+	"kretto/system/health"
 )
 
 const (

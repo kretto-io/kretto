@@ -9,8 +9,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
 )
 
 // parallelismActionSpec builds an Action with the given number of pods

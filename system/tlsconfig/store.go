@@ -4,7 +4,7 @@ import (
 	"crypto/tls"
 	"fmt"
 
-	"github.com/kretto-io/kretto/system/hotvalue"
+	"kretto/system/hotvalue"
 )
 
 // Store is a concurrency-safe TLS material source

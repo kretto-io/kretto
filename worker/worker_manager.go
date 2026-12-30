@@ -8,15 +8,15 @@ import (
 
 	"k8s.io/client-go/kubernetes"
 
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/limiter"
-	"github.com/kretto-io/kretto/log"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/health"
-	"github.com/kretto-io/kretto/system/observability"
+	actiondiff "kretto/internal/actiondiff"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
+	"kretto/limiter"
+	"kretto/log"
+	redisclient "kretto/redis"
+	"kretto/system/health"
+	"kretto/system/observability"
 )
 
 const (

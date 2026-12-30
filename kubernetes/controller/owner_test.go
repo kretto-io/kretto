@@ -13,9 +13,9 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/kubernetes/fake"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
 )
 
 // setupOwnerResolverTest prepares a config and a fake cluster for owner resolver tests

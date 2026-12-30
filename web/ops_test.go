@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/require"
 	"k8s.io/client-go/kubernetes/fake"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	"github.com/kretto-io/kretto/system/health"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_observability "kretto/internal/testutil/observability"
+	"kretto/system/health"
 )
 
 // TestWebServer_StatusesRedisSection checks the /statuses contract for the UI: the Redis state

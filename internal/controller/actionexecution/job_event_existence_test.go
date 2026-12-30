@@ -12,11 +12,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	"kretto/system/ttlmap"
 )
 
 // existenceEvent — a Job event for checking the AE existence hint.

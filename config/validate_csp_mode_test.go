@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
+	conf "kretto/config"
+	"kretto/internal/testutil"
 )
 
 // TestValidateWebCSPMode checks CSP mode normalization and validation

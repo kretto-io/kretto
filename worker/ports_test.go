@@ -7,10 +7,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_observability "kretto/internal/testutil/observability"
+	redisclient "kretto/redis"
 )
 
 // *redisclient.RedisClient is the production port implementation: if a port method disappears

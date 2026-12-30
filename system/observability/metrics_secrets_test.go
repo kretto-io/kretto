@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/system/secrets"
+	"kretto/system/secrets"
 )
 
 // findSeries looks up a series value by metric name and labels in the registry

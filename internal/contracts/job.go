@@ -14,7 +14,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	"github.com/kretto-io/kretto/system/durationfmt"
+	"kretto/system/durationfmt"
 )
 
 const (

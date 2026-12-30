@@ -3,7 +3,7 @@ package dispatcher
 import (
 	"sort"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 // sortActionExecutions sorts the list deterministically: newest first (start_time desc) and by

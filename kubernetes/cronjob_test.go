@@ -12,8 +12,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
+	"kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
 )
 
 func baseCronActionSpec(concurrencyPolicy string) actionv1.ActionSpec {

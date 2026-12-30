@@ -9,8 +9,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"k8s.io/client-go/util/cert"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	"kretto/log"
 )
 
 const certificateCollectorComponentName string = "certificate_metrics_collector"

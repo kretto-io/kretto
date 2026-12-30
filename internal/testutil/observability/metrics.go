@@ -3,7 +3,7 @@ package testutil_observability
 import (
 	"testing"
 
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/system/observability"
 )
 
 // NewTestMetrics returns an isolated MetricsManager with its own registry. Every call creates

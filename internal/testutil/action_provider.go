@@ -11,9 +11,9 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/kubernetes"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
 )
 
 type TestActionProvider struct {

@@ -19,7 +19,7 @@ import (
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
 )
 
 // fetchExecution reads the ActionExecution from the reconciler's fake client.

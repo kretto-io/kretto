@@ -3,7 +3,7 @@ package worker
 import (
 	"context"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 // MessageQueue is the transport of the main worker: take a message, postpone it by the limiter,

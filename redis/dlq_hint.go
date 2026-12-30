@@ -8,10 +8,10 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/log"
+	"kretto/system/observability"
 )
 
 const (

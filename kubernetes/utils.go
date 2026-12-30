@@ -14,9 +14,9 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/system/observability"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
+	"kretto/system/observability"
 )
 
 const (

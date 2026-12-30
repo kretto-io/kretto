@@ -7,8 +7,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
+	"kretto/internal/contracts"
+	"kretto/log"
 )
 
 const (

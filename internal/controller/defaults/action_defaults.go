@@ -6,9 +6,9 @@ import (
 
 	"k8s.io/apimachinery/pkg/util/uuid"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/actionrules"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/actionrules"
 )
 
 // ApplyActionDefaults fills the Action with the default values. Used both in the Defaulter and

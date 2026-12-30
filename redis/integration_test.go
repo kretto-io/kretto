@@ -11,12 +11,12 @@ import (
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutilredis "github.com/kretto-io/kretto/internal/testutil/redis"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutilredis "kretto/internal/testutil/redis"
+	redisclient "kretto/redis"
+	"kretto/system/observability"
 )
 
 const integrationTaskJSON = `{"id":"itest","type":"test-action","user_id":"u","payload":{"command":"echo"}}`

@@ -1,7 +1,7 @@
 package conf
 
 import (
-	"github.com/kretto-io/kretto/system/durationfmt"
+	"kretto/system/durationfmt"
 	"reflect"
 	"strconv"
 	"strings"

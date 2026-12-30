@@ -19,14 +19,14 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	aestatus "github.com/kretto-io/kretto/internal/actionexecutionstatus"
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
-	k8s "github.com/kretto-io/kretto/kubernetes"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	aestatus "kretto/internal/actionexecutionstatus"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
+	k8s "kretto/kubernetes"
+	redisclient "kretto/redis"
 )
 
 // GetAllActions returns every Action CRD of the namespace

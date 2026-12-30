@@ -19,10 +19,10 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
 )
 
 // jobFixture — a Job used to determine the final attempt number.

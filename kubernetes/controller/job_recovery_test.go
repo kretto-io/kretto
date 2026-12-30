@@ -12,12 +12,12 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/ptr"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	kube "kretto/kubernetes"
+	"kretto/system/files"
+	"kretto/system/observability"
 )
 
 // Characterization tests of catch-up in the Job controller at startup.

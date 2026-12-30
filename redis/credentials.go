@@ -6,8 +6,8 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/system/observability"
 )
 
 // Credentials are the data-plane Redis credentials taken from a Secret

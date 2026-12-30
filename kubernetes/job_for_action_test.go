@@ -11,8 +11,8 @@ import (
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
 )
 
 // plainJobActionSpec — a valid non-cron Action: container, TTL, budget.

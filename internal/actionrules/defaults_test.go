@@ -9,7 +9,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
 )
 
 // TestDefaultsValidate checks the bounds accepted by Defaults.Validate: Static() passes, while a

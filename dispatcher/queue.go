@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/kretto-io/kretto/internal/contracts"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/internal/contracts"
+	redisclient "kretto/redis"
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"

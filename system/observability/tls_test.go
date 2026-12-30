@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
+	conf "kretto/config"
+	"kretto/internal/testutil"
 )
 
 // setupOTLPTLSConfig prepares a clean config for OTLP TLS tests

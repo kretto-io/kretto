@@ -6,8 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
+	conf "kretto/config"
+	"kretto/internal/testutil"
 )
 
 // TestCertManagerCAInjectionTarget checks the cert-manager inject-ca-from target: a configured

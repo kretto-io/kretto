@@ -13,8 +13,8 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
 )
 
 func executionResultFixture() contracts.ExecutionResultResponse {

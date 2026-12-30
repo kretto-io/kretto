@@ -3,9 +3,9 @@ package controller
 import (
 	"strings"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
+	"kretto/system/observability"
 )
 
 type JobStatusMetricsHandler struct {

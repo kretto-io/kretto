@@ -8,8 +8,8 @@ import (
 
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/health"
+	"kretto/internal/testutil"
+	"kretto/system/health"
 )
 
 // TestControllerSecret_CheckHealth_NoRace: the readiness flag is read by a health probe from another

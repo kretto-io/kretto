@@ -5,7 +5,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kretto-io/kretto/log"
+	"kretto/log"
 )
 
 // extension is the set of dispatcher extension points

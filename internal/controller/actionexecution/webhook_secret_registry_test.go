@@ -9,10 +9,10 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/secrets"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	"kretto/system/secrets"
 )
 
 // TestWebhookSecretKey_UsesRegistrySnapshot checks that the value is taken from the registry

@@ -3,7 +3,7 @@ package limiter
 import (
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 // SnapshotSource is the narrow usage snapshot contract

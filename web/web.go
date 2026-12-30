@@ -14,14 +14,14 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
 	"golang.org/x/sync/errgroup"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/auth"
-	"github.com/kretto-io/kretto/system/observability"
-	"github.com/kretto-io/kretto/system/ratelimit"
-	"github.com/kretto-io/kretto/system/session"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/log"
+	redisclient "kretto/redis"
+	"kretto/system/auth"
+	"kretto/system/observability"
+	"kretto/system/ratelimit"
+	"kretto/system/session"
 )
 
 //go:embed static/dist

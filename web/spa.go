@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/version"
+	conf "kretto/config"
+	"kretto/version"
 )
 
 type frontendConfigResponse struct {

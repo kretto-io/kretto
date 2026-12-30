@@ -3,7 +3,7 @@ package observability
 import (
 	"context"
 	"errors"
-	"github.com/kretto-io/kretto/system"
+	"kretto/system"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"

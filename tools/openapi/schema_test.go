@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"sigs.k8s.io/yaml"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
 )
 
 // TestSchemaBuilder_ExecutionResultResponseInlinesPayload checks that the fields of the embedded

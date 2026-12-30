@@ -7,13 +7,13 @@ import (
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/secrets"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	"kretto/log"
+	"kretto/system/files"
+	"kretto/system/secrets"
 )
 
 // actionWithWebhook builds an Action with the given webhook configuration

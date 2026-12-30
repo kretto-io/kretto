@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kretto-io/kretto/system/health"
+	"kretto/system/health"
 )
 
 // TestDispatcher_CheckHealth_NoRedisDependency checks that dispatcher readiness depends

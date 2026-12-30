@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	redisclient "github.com/kretto-io/kretto/redis"
+	actiondiff "kretto/internal/actiondiff"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	redisclient "kretto/redis"
 )
 
 // TestManager_ReconcileLimiter_NotifiesOneShot — a reconcile that freed capacity sends a one-shot signal

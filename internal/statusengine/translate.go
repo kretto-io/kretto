@@ -6,8 +6,8 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
 )
 
 // failedCreateReason is the Reason of a k8s event signalling a pod creation error

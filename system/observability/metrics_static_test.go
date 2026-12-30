@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/version"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	"kretto/version"
 )
 
 // TestMetricsManagerStaticInfoMetrics checks the process static metrics: queue mode, build_info

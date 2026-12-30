@@ -9,7 +9,7 @@ import (
 	"go.uber.org/zap/zapcore"
 	"k8s.io/klog/v2"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 const (

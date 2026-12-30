@@ -1,8 +1,8 @@
 package worker
 
 import (
-	"github.com/kretto-io/kretto/internal/contracts"
-	k8s "github.com/kretto-io/kretto/kubernetes"
+	"kretto/internal/contracts"
+	k8s "kretto/kubernetes"
 )
 
 // asRetryable marks a transient infrastructure error as retryable without spending an attempt.

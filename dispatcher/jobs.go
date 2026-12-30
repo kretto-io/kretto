@@ -13,9 +13,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	k8s "github.com/kretto-io/kretto/kubernetes"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	k8s "kretto/kubernetes"
 )
 
 // GetAllJobs returns a page of Jobs labeled with the owner label (k8s.OwnerLabelSelector),

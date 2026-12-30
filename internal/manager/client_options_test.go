@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
+	actionv1 "kretto/api/actions/v1alpha1"
 )
 
 // TestManagerClientOptions_ActionIsNotCached — `Action` is read directly from the API server.

@@ -5,7 +5,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kretto-io/kretto/system/secrets"
+	"kretto/system/secrets"
 )
 
 // secretMetrics implements secrets.Metrics

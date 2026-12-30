@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/system/files"
+	"kretto/system/files"
 )
 
 // TestInitFlags_CredentialsDirs checks registration of the file-based credential

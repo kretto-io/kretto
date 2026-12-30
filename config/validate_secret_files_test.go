@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
+	conf "kretto/config"
+	"kretto/internal/testutil"
 )
 
 // TestValidateSecretFilePaths checks validation of paths to files with secret values:

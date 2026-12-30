@@ -8,12 +8,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	actiondiff "github.com/kretto-io/kretto/internal/actiondiff"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system"
-	"github.com/kretto-io/kretto/system/health"
-	"github.com/kretto-io/kretto/system/observability"
+	actiondiff "kretto/internal/actiondiff"
+	"kretto/internal/contracts"
+	"kretto/log"
+	"kretto/system"
+	"kretto/system/health"
+	"kretto/system/observability"
 )
 
 const (

@@ -1,7 +1,7 @@
 package controller
 
 import (
-	"github.com/kretto-io/kretto/system/secrets"
+	"kretto/system/secrets"
 )
 
 // SecretSubscriber: whoever wants to watch Secrets

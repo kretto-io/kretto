@@ -14,11 +14,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/statusengine"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	conf "kretto/config"
+	"kretto/internal/statusengine"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	kube "kretto/kubernetes"
 )
 
 // TestIsFailedCreateEvent checks filtering of FailedCreate events for a Job.

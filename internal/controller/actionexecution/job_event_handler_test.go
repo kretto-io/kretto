@@ -17,12 +17,12 @@ import (
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	kube "github.com/kretto-io/kretto/kubernetes"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_observability "kretto/internal/testutil/observability"
+	kube "kretto/kubernetes"
 )
 
 // setupJobEventHandler creates a JobEventHandler with a controller-runtime fake client.

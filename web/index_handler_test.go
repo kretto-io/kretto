@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // TestIndexHandler_HardensMetricsLink checks the fallback page (indexHandler):

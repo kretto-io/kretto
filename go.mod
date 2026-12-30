@@ -1,4 +1,4 @@
-module github.com/kretto-io/kretto
+module kretto
 
 go 1.27.5
 

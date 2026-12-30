@@ -3,8 +3,8 @@ package action
 import (
 	"sort"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/system/certificates"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/system/certificates"
 )
 
 // getTLSSecretRefFromAction extracts the TLS Secret reference of the Action

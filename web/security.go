@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // isHTMLRequest reports whether the client expects HTML (browser navigation / hard refresh)

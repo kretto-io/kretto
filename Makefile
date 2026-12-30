@@ -246,18 +246,18 @@ BUILD_TIME ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 BUILD_TAGS ?=
 IMAGE ?= kretto:$(VERSION)
 
-VERSION_LDFLAGS := -X github.com/kretto-io/kretto/version.Release=$(VERSION) \
-	-X github.com/kretto-io/kretto/version.Commit=$(COMMIT) \
-	-X github.com/kretto-io/kretto/version.BuildTime=$(BUILD_TIME)
+VERSION_LDFLAGS := -X kretto/version.Release=$(VERSION) \
+	-X kretto/version.Commit=$(COMMIT) \
+	-X kretto/version.BuildTime=$(BUILD_TIME)
 
 # krettoctl version metadata (injected via -ldflags)
 KRETTOCTL_VERSION ?= dev
 KRETTOCTL_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 KRETTOCTL_BUILD_TIME ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
-KRETTOCTL_LDFLAGS := -X github.com/kretto-io/kretto/version.Release=$(KRETTOCTL_VERSION) \
-	-X github.com/kretto-io/kretto/version.Commit=$(KRETTOCTL_COMMIT) \
-	-X github.com/kretto-io/kretto/version.BuildTime=$(KRETTOCTL_BUILD_TIME)
+KRETTOCTL_LDFLAGS := -X kretto/version.Release=$(KRETTOCTL_VERSION) \
+	-X kretto/version.Commit=$(KRETTOCTL_COMMIT) \
+	-X kretto/version.BuildTime=$(KRETTOCTL_BUILD_TIME)
 
 build-krettoctl: ## Build the krettoctl CLI
 	@printf "\n$(CYAN)=== Building krettoctl ===$(NC)\n"

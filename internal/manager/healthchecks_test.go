@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/system/health"
+	"kretto/system/health"
 )
 
 // fakeComponent — a health manager component with a controlled status.

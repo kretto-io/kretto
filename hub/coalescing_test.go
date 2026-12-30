@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	"kretto/system/observability"
 )
 
 // recordingJobHandler — a subscriber that collects delivered events.

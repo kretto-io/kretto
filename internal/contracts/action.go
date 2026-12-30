@@ -1,8 +1,8 @@
 package contracts
 
 import (
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/actionrules"
+	"kretto/api/actions/v1alpha1"
+	"kretto/internal/actionrules"
 )
 
 const (

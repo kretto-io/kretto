@@ -5,10 +5,10 @@ import (
 	"crypto/tls"
 	"fmt"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/tlsconfig"
-	"github.com/kretto-io/kretto/system/tlsconfig/hotreload"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system/tlsconfig"
+	"kretto/system/tlsconfig/hotreload"
 )
 
 // redisTLSState is the Redis TLS state: the connection config and the hot rotation source

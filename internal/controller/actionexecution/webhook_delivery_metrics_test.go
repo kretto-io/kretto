@@ -18,9 +18,9 @@ import (
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
+	testutil_observability "kretto/internal/testutil/observability"
 )
 
 // TestDeliveryResultForStatus checks the machine outcome by HTTP code: 401/403 are separated

@@ -8,7 +8,7 @@ import (
 
 	k8s_errors "k8s.io/apimachinery/pkg/api/errors"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 // JobValidator provides the job validation methods

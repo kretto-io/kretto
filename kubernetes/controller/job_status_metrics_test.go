@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	kube "kretto/kubernetes"
+	"kretto/system/observability"
 )
 
 // scrapeMetrics scrapes /metrics of a metrics manager instance.

@@ -11,9 +11,9 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/grafana/pyroscope-go"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/files"
+	conf "kretto/config"
+	"kretto/log"
+	"kretto/system/files"
 )
 
 const observabilityComponentName = "observability_manager"

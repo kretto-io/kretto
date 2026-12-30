@@ -13,9 +13,9 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/observability"
+	"kretto/internal/testutil"
+	"kretto/system/files"
+	"kretto/system/observability"
 )
 
 func setupMutatingWebhookTest(t *testing.T) *mutatingAdmissionWebhook {

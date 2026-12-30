@@ -25,14 +25,14 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	"github.com/kretto-io/kretto/system/certificates"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/observability"
-	"github.com/kretto-io/kretto/system/secrets"
+	actionv1 "kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	"kretto/system/certificates"
+	"kretto/system/files"
+	"kretto/system/observability"
+	"kretto/system/secrets"
 )
 
 func setupTestReconciler(t *testing.T, objects ...runtime.Object) (*Reconciler, *testutil.TestConfig, *k8sfake.Clientset) {

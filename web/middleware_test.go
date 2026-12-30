@@ -15,9 +15,9 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/log"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/log"
 )
 
 // TestWebServer_LimitRequestBody checks rejection of a request exceeding the body size limit

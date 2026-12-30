@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/version"
+	"kretto/version"
 )
 
 // TestInstanceNameOrDefault checks the installation name default: an empty value means

@@ -7,8 +7,8 @@ import (
 	"errors"
 	"net/http"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/contracts"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/contracts"
 )
 
 // isFinalFailedJob reports that the Job failed for good (k8s retries no more)

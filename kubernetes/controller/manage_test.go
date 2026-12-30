@@ -14,11 +14,11 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/kubernetes/fake"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/observability"
+	conf "kretto/config"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	"kretto/system/files"
+	"kretto/system/observability"
 )
 
 func NewKubernetesControllerTest(t *testing.T, clientset kubernetes.Interface, namespace string, jobController *controllerJob) *KubernetesController {

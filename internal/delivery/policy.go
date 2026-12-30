@@ -3,7 +3,7 @@ package delivery
 import (
 	"fmt"
 
-	"github.com/kretto-io/kretto/internal/contracts"
+	"kretto/internal/contracts"
 )
 
 // DeadLetter is a ready dead-letter record and the machine reason it appeared

@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"k8s.io/utils/ptr"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	"github.com/kretto-io/kretto/internal/actionrules"
+	actionv1 "kretto/api/actions/v1alpha1"
+	"kretto/internal/actionrules"
 )
 
 // newFilledAction creates an Action with all defaults filled in, so a test checks

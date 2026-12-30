@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"syscall"
 
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/health"
+	"kretto/log"
+	"kretto/system/health"
 )
 
 const signalComponentName = "signal_component"

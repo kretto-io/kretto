@@ -14,8 +14,8 @@ import (
 	k8sfake "k8s.io/client-go/kubernetes/fake"
 	k8stesting "k8s.io/client-go/testing"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
 )
 
 // fakeWatchSource substitutes the API Watch call: counts attempts and returns controlled watches

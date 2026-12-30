@@ -3,9 +3,9 @@ package admission
 import (
 	"context"
 
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/internal/contracts"
-	k8s "github.com/kretto-io/kretto/kubernetes"
+	"kretto/internal/actionrules"
+	"kretto/internal/contracts"
+	k8s "kretto/kubernetes"
 )
 
 // CounterSource is the current number of active Action tasks from the limiter.

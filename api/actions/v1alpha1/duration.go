@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/kretto-io/kretto/system/durationfmt"
+	"kretto/system/durationfmt"
 )
 
 // Duration is a time span in a CRD: it is written to JSON/YAML as a string in

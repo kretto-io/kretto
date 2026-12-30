@@ -14,10 +14,10 @@ import (
 
 	"k8s.io/apimachinery/pkg/util/validation"
 
-	"github.com/kretto-io/kretto/internal/actionrules"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/ratelimit"
-	"github.com/kretto-io/kretto/version"
+	"kretto/internal/actionrules"
+	"kretto/system/files"
+	"kretto/system/ratelimit"
+	"kretto/version"
 )
 
 const (

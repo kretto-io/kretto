@@ -5,9 +5,9 @@ import (
 	"crypto/tls"
 	"time"
 
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/files"
-	"github.com/kretto-io/kretto/system/tlsconfig"
+	"kretto/log"
+	"kretto/system/files"
+	"kretto/system/tlsconfig"
 )
 
 // Options are the source parameters

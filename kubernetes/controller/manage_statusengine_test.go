@@ -8,9 +8,9 @@ import (
 	batchv1 "k8s.io/api/batch/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"github.com/kretto-io/kretto/hub"
-	"github.com/kretto-io/kretto/internal/statusengine"
-	"github.com/kretto-io/kretto/internal/testutil"
+	"kretto/hub"
+	"kretto/internal/statusengine"
+	"kretto/internal/testutil"
 )
 
 // TestNewKubernetesController_WiresStatusEngine — a constructor guard.

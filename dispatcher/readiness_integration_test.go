@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	internalmanager "github.com/kretto-io/kretto/internal/manager"
-	testutilredis "github.com/kretto-io/kretto/internal/testutil/redis"
-	redisclient "github.com/kretto-io/kretto/redis"
-	"github.com/kretto-io/kretto/system/health"
+	internalmanager "kretto/internal/manager"
+	testutilredis "kretto/internal/testutil/redis"
+	redisclient "kretto/redis"
+	"kretto/system/health"
 )
 
 // TestDispatcher_ReadyzStaysUpDuringRedisOutage — an integration check of the feature's

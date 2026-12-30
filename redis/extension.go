@@ -3,7 +3,7 @@ package redisclient
 import (
 	"github.com/redis/go-redis/v9"
 
-	conf "github.com/kretto-io/kretto/config"
+	conf "kretto/config"
 )
 
 // extension is the set of Redis seam extension points

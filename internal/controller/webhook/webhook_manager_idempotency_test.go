@@ -12,8 +12,8 @@ import (
 	"k8s.io/client-go/kubernetes/fake"
 	k8stesting "k8s.io/client-go/testing"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/testutil"
+	conf "kretto/config"
+	"kretto/internal/testutil"
 )
 
 // applyValidatingDefaults repeats the apiserver defaulting for ValidatingWebhook

@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	redisclient "github.com/kretto-io/kretto/redis"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	redisclient "kretto/redis"
 )
 
 // listAttemptsKey returns the attempts counters hash key of the main queue (list)

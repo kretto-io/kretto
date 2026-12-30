@@ -21,14 +21,14 @@ import (
 	k8stesting "k8s.io/client-go/testing"
 	"k8s.io/utils/ptr"
 
-	"github.com/kretto-io/kretto/api/actions/v1alpha1"
-	conf "github.com/kretto-io/kretto/config"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_k8s "github.com/kretto-io/kretto/internal/testutil/k8s"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
-	k8s "github.com/kretto-io/kretto/kubernetes"
-	redisclient "github.com/kretto-io/kretto/redis"
+	"kretto/api/actions/v1alpha1"
+	conf "kretto/config"
+	"kretto/internal/contracts"
+	"kretto/internal/testutil"
+	testutil_k8s "kretto/internal/testutil/k8s"
+	testutil_observability "kretto/internal/testutil/observability"
+	k8s "kretto/kubernetes"
+	redisclient "kretto/redis"
 )
 
 // TestWorker_ProcessValidTask checks how the main worker handles a queue message.

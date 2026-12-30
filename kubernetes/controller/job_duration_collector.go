@@ -6,10 +6,10 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kretto-io/kretto/internal/contracts"
-	kube "github.com/kretto-io/kretto/kubernetes"
-	"github.com/kretto-io/kretto/log"
-	"github.com/kretto-io/kretto/system/ttlmap"
+	"kretto/internal/contracts"
+	kube "kretto/kubernetes"
+	"kretto/log"
+	"kretto/system/ttlmap"
 )
 
 const (

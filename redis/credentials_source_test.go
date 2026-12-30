@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	"github.com/kretto-io/kretto/system/secrets"
+	"kretto/internal/testutil"
+	"kretto/system/secrets"
 )
 
 // newFileCredentialsProvider creates a loaded file credentials provider

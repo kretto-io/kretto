@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"k8s.io/client-go/kubernetes/fake"
 
-	"github.com/kretto-io/kretto/internal/testutil"
-	testutil_observability "github.com/kretto-io/kretto/internal/testutil/observability"
+	"kretto/internal/testutil"
+	testutil_observability "kretto/internal/testutil/observability"
 )
 
 // fakeRedisError — a protocol server response (redis.Error): needed to check

@@ -29,11 +29,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/event"
 
-	actionv1 "github.com/kretto-io/kretto/api/actions/v1alpha1"
-	aestatus "github.com/kretto-io/kretto/internal/actionexecutionstatus"
-	"github.com/kretto-io/kretto/internal/contracts"
-	"github.com/kretto-io/kretto/system/observability"
-	"github.com/kretto-io/kretto/system/tlsconfig"
+	actionv1 "kretto/api/actions/v1alpha1"
+	aestatus "kretto/internal/actionexecutionstatus"
+	"kretto/internal/contracts"
+	"kretto/system/observability"
+	"kretto/system/tlsconfig"
 )
 
 const (
