@@ -281,6 +281,52 @@ func TestApplyWebhookPrune_RequireService(t *testing.T) {
 	})
 }
 
+// TestApplyWebhookPrune_ForceNamespace — --force-namespace treats the entries of the selected
+// namespace as orphans even while the namespace and its Service are alive: the chart's post-delete
+// hook removes the release, not the namespace, so "alive" is the normal state there.
+// Route: splitWebhooks -> admissionProbe.reason -> p.force
+func TestApplyWebhookPrune_ForceNamespace(t *testing.T) {
+	ctx := context.Background()
+	clientset := newPruneCluster(t)
+
+	opts := &webhookPruneOptions{
+		apply:          true,
+		configs:        []string{webhookcontroller.ValidatingWebhookConfigurationName},
+		namespaces:     []string{pruneAliveNS},
+		forceNamespace: true,
+		output:         "text",
+	}
+
+	results, err := applyWebhookPrune(ctx, clientset, opts)
+	require.NoError(t, err)
+	require.Len(t, results, 1)
+	assert.Equal(t, 1, results[0].Removed, "the alive namespace is selected, the others are filtered out")
+	assert.False(t, results[0].Deleted, "entries of the other namespaces stay")
+
+	cfg, err := clientset.AdmissionregistrationV1().ValidatingWebhookConfigurations().Get(ctx,
+		webhookcontroller.ValidatingWebhookConfigurationName, metav1.GetOptions{})
+	require.NoError(t, err)
+	require.Len(t, cfg.Webhooks, 2)
+	assert.Equal(t, pruneEntryName(pruneClosingNS), cfg.Webhooks[0].Name)
+	assert.Equal(t, pruneEntryName(pruneDeadNS), cfg.Webhooks[1].Name)
+}
+
+// TestWebhookPruneOptions_ForceNamespaceNeedsOnlyNamespace — without --only-namespace the force
+// flag would select nothing: every entry of every namespace would look forced. It is rejected
+// before the cluster is touched.
+// Route: webhookPruneOptions.validate
+func TestWebhookPruneOptions_ForceNamespaceNeedsOnlyNamespace(t *testing.T) {
+	opts := &webhookPruneOptions{
+		forceNamespace: true,
+		configs:        []string{webhookcontroller.ValidatingWebhookConfigurationName},
+		output:         "text",
+	}
+
+	err := opts.validate()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "--force-namespace requires --only-namespace")
+}
+
 // TestApplyWebhookPrune_AbortsOnAPIFailure — a namespace read error (RBAC, network) must not
 // be treated as "the namespace is deleted": otherwise --apply would wipe entries of live instances.
 // Route: admissionProbe.namespace -> error -> applyWebhookPrune returns it without changing anything
