@@ -223,6 +223,13 @@ web console:
 
 An `Action` cannot be created from the web console — it is a custom resource: GitOps, Helm or `kubectl`.
 
+## MCP
+
+For LLM agents there is a separate [kretto-mcp](https://github.com/kretto-io/kretto-mcp) server: it
+talks to the same HTTP API with a bearer token and exposes jobs, executions, cronjobs and Actions as
+MCP tools (`stdio` or Streamable HTTP), read-only by default. Install it from its container image or
+Helm chart — the agent never gets cluster credentials.
+
 ## Project status
 
 - `kretto.io/v1alpha1` is **unstable**: breaking changes are possible between releases.
