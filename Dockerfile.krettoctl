@@ -1,0 +1,36 @@
+# krettoctl — the admin CLI image the chart hooks run (release cleanup, CRD apply).
+#
+# The CLI embeds no UI, so there is no npm stage: only Go sources.
+
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS go-builder
+
+ARG CI_COMMIT_TAG=unset
+ARG GIT_COMMIT=unset
+ARG BUILD_TIME=unset
+ARG TARGETOS
+ARG TARGETARCH
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN CGO_ENABLED=0 GOOS="${TARGETOS:-$(go env GOOS)}" GOARCH="${TARGETARCH:-$(go env GOARCH)}" go build \
+    -trimpath \
+    -buildvcs=false \
+    -ldflags="-s -w \
+              -X 'kretto/version.Release=${CI_COMMIT_TAG}' \
+              -X 'kretto/version.Commit=${GIT_COMMIT}' \
+              -X 'kretto/version.BuildTime=${BUILD_TIME}'" \
+    -o krettoctl \
+    ./cmd/krettoctl
+
+FROM scratch
+
+COPY --from=go-builder /app/krettoctl /krettoctl
+
+USER 65534:65534
+
+ENTRYPOINT ["/krettoctl"]

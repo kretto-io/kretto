@@ -35,6 +35,7 @@ func newRootCmd() *cobra.Command {
 
 	cmd.AddCommand(newImportCmd(opts))
 	cmd.AddCommand(newWebhookCmd(opts))
+	cmd.AddCommand(newCleanupCmd(opts))
 	cmd.AddCommand(newVersionCmd())
 
 	return cmd
