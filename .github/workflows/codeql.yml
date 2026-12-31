@@ -16,43 +16,84 @@ permissions:
   security-events: write
 
 jobs:
-  analyze:
-    name: Analyze (${{ matrix.language }})
-    # Code scanning needs GitHub Advanced Security on private repositories; skipped until public.
-    if: github.event.repository.visibility == 'public'
+  # Charts, markdown and issue templates have nothing to analyze. The job-level `if` of the
+  # analysis jobs needs this flag: a path filter on the trigger would leave the required checks
+  # (Analyze ...) unreported, while a skipped job still reports a successful conclusion.
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - language: go
-            build-mode: manual
-          - language: javascript-typescript
-            build-mode: none
+    timeout-minutes: 5
+    outputs:
+      ui: ${{ steps.diff.outputs.ui }}
+      go: ${{ steps.diff.outputs.go }}
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.language == 'go'
-        uses: actions/setup-go@v7
+        with:
+          fetch-depth: 0
+      - name: Detect changed areas
+        id: diff
+        run: |
+          ui=true
+          go=true
+          case "${{ github.event_name }}" in
+            pull_request) base="${{ github.event.pull_request.base.sha }}" ;;
+            merge_group) base="${{ github.event.merge_group.base_sha }}" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$base" HEAD)
+            # charts / markdown / issue templates only: nothing to analyze
+            if [ -z "$files" ] || ! echo "$files" | grep -qvE '^(charts/|.*\.md$|\.github/ISSUE_TEMPLATE/)'; then
+              ui=false
+              go=false
+            # UI only (web/static and the same non-code paths): the JS analysis alone is enough
+            elif ! echo "$files" | grep -qvE '^(charts/|web/static/|.*\.md$|\.github/ISSUE_TEMPLATE/)'; then
+              go=false
+            fi
+          fi
+          echo "ui=$ui" >> "$GITHUB_OUTPUT"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  analyze-go:
+    name: Analyze (go)
+    needs: changes
+    # Code scanning needs GitHub Advanced Security on private repositories; skipped until public.
+    if: github.event.repository.visibility == 'public' && needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
-      - if: matrix.language == 'go'
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: web/static/package-lock.json
       - uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
+          languages: go
+          build-mode: manual
       - name: Build Go (the UI is embedded)
-        if: matrix.language == 'go'
         run: |
           cd web/static
           npm ci
           npm run build
           cd ../..
           go build ./...
+      - uses: github/codeql-action/analyze@v4
+
+  analyze-js:
+    name: Analyze (javascript-typescript)
+    needs: changes
+    if: github.event.repository.visibility == 'public' && needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
       - uses: github/codeql-action/analyze@v4
