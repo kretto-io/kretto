@@ -29,95 +29,11 @@ spec:
       - name: cleanup
         image: {{ include "kretto.image" (dict "root" . "image" .Values.webhook.cleanup.image) }}
         command:
-          - /bin/bash
-          - -c
-          - |
-            set -e
-
-            NAMESPACE="{{ .Release.Namespace }}"
-
-            cleanup_webhook() {
-              local CONFIG_TYPE=$1
-              local CONFIG_NAME=$2
-              local KUBECTL_CMD="kubectl get ${CONFIG_TYPE}webhookconfiguration ${CONFIG_NAME}"
-
-              echo "Processing $CONFIG_TYPE webhook..."
-
-              local DATA
-              if ! DATA=$($KUBECTL_CMD -o json 2>/dev/null);
-              then
-                echo "$CONFIG_TYPE webhook configuration not found. Skipping."
-                return 0
-              fi
-
-              local INDICES
-              INDICES=$(echo "$DATA" | jq -r --arg NS "$NAMESPACE" \
-                '.webhooks | to_entries[] | select(.value.clientConfig.service.namespace == $NS) | .key')
-
-              if [ -z "$INDICES" ];
-              then
-                echo "No $CONFIG_TYPE webhook found for namespace $NAMESPACE. Skipping."
-                return 0
-              fi
-
-              local TOTAL_WEBHOOKS
-              TOTAL_WEBHOOKS=$(echo "$DATA" | jq '.webhooks | length')
-
-              local NS_WEBHOOK_COUNT
-              NS_WEBHOOK_COUNT=$(echo "$INDICES" | wc -l)
-
-              local OTHER_WEBHOOK_COUNT=$((TOTAL_WEBHOOKS - NS_WEBHOOK_COUNT))
-
-              if [ "$OTHER_WEBHOOK_COUNT" -eq 0 ];
-              then
-                echo "No webhooks for other namespaces. Deleting entire $CONFIG_TYPE configuration."
-                kubectl delete "${CONFIG_TYPE}webhookconfiguration" "$CONFIG_NAME"
-              else
-                echo "Found $OTHER_WEBHOOK_COUNT webhooks for other namespaces."
-                echo "Removing $NS_WEBHOOK_COUNT webhook(s) for namespace $NAMESPACE from $CONFIG_TYPE configuration."
-
-                local REVERSED_INDICES
-                REVERSED_INDICES=$(echo "$INDICES" | sort -rn)
-
-                for INDEX in $REVERSED_INDICES;
-                do
-                  echo "Removing webhook at index $INDEX"
-                  kubectl patch "${CONFIG_TYPE}webhookconfiguration" "$CONFIG_NAME" \
-                    --type='json' \
-                    -p="[{\"op\": \"remove\", \"path\": \"/webhooks/$INDEX\"}]"
-                done
-              fi
-            }
-
-            cleanup_finalizers() {
-              local KIND=$1
-              local FINALIZER=$2
-              local OBJECTS
-
-              # Runtime-created Jobs/CronJobs carry a finalizer, but by now the controller that would
-              # remove it is gone — without this the namespace can stay in Terminating forever.
-              OBJECTS=$(kubectl get "${KIND}" -n "${NAMESPACE}" -l 'owner=kretto' -o name 2>/dev/null || true)
-              if [ -z "${OBJECTS}" ];
-              then
-                echo "No ${KIND} with owner label in namespace ${NAMESPACE}. Skipping finalizer cleanup."
-                return 0
-              fi
-
-              echo "Removing ${FINALIZER} from ${KIND} in namespace ${NAMESPACE}..."
-              for OBJECT in ${OBJECTS};
-              do
-                echo "Patching ${OBJECT} finalizers"
-                kubectl patch -n "${NAMESPACE}" "${OBJECT}" --type=merge \
-                  -p '{"metadata":{"finalizers":null}}' || \
-                  echo "Failed to patch ${OBJECT} (already deleted?), continuing"
-              done
-            }
-
-            cleanup_webhook "validating" "kretto-validating-webhooks"
-            cleanup_webhook "mutating" "kretto-mutating-webhooks"
-            cleanup_finalizers "jobs" "kretto/job-cleanup"
-            cleanup_finalizers "cronjobs" "kretto/cronjob-cleanup"
-
-            echo "Cleanup completed successfully"
+          - /krettoctl
+        args:
+          - cleanup
+          - -n
+          - {{ .Release.Namespace }}
+          - --in-cluster
         resources:
           {{- toYaml .Values.webhook.cleanup.resources | nindent 10 }}

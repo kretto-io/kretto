@@ -1,0 +1,25 @@
+# The CRDs upgrade hook applies the mounted CRD files with the official kubectl image: plain args,
+# no shell script (the image is distroless).
+suite: crds upgrade hook
+templates:
+  - charts/crds/templates/job.yaml
+release:
+  name: kretto
+  namespace: kretto
+tests:
+  - it: applies the mounted CRD files with the official kubectl image
+    documentSelector:
+      path: kind
+      value: Job
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.k8s.io/kubectl:v1.37.4
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - apply
+            - -f
+            - /crds/
+      - notExists:
+          path: spec.template.spec.containers[0].command
