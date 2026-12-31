@@ -83,7 +83,7 @@ release:
 
     ```sh
     cosign verify ghcr.io/kretto-io/kretto:{{ .Tag }} \
-      --certificate-identity-regexp='https://kretto/.github/workflows/release.yml@refs/tags/{{ .Tag }}' \
+      --certificate-identity-regexp='https://github.com/kretto-io/kretto/.github/workflows/release.yml@refs/tags/{{ .Tag }}' \
       --certificate-oidc-issuer='https://token.actions.githubusercontent.com'
     ```
   github:
